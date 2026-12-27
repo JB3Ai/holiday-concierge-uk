@@ -3,26 +3,26 @@ import { Camera, ClipboardCheck, Handshake } from 'lucide-react';
 const TIMELINE_STEPS = [
   {
     step: '01',
-    title: 'Instant Estimate & Free Vetting Consultation',
+    title: 'Estimate & Free Consultation',
     subtitle: 'Online video call or in-home meet & greet + pet introduction',
     description:
-      'Use our calculator to estimate your ZAR tariff and pick your services. We never charge upfront online. Every new client starts with a free meet-and-greet and mandatory pet introduction so your animals feel relaxed and safe with our family.',
+    'Use our calculator to estimate your GBP tariff and choose your services. We never charge upfront online. Every new client starts with a free meet and greet and pet introduction so your animals feel relaxed and safe.',
     icon: Handshake,
   },
   {
     step: '02',
     title: 'Digital Residence & Pet Onboarding',
-    subtitle: 'Pre-start home, security & veterinary dossier',
+    subtitle: 'Home access, household routines & veterinary details',
     description:
-      'Once both you and your pets are completely comfortable, confirm your dates and complete one structured digital intake covering gate access, armed response, bin collection days, feeding portions, and house quirks.',
+      'Once you and your pets are comfortable, confirm your dates and complete a structured digital intake covering key-safe or key handover, household routines, refuse collection, feeding portions and home-specific instructions.',
     icon: ClipboardCheck,
   },
   {
     step: '03',
     title: 'Daily Photo Updates & Welcome Refresh',
-    subtitle: '08:00 & 18:00 WhatsApp dispatches · Flowers & pantry stocked',
+    subtitle: 'Morning & evening WhatsApp updates · Flowers & groceries arranged',
     description:
-      'Receive punctual morning and evening photo updates while away, or enjoy effortless at-home chore, school-run, and hosting support. Your stay finishes with fresh bread, milk, crisp linens, and fresh flowers waiting for you.',
+      'Receive morning and evening photo updates while away, or arrange at-home help with errands, school runs and guest preparation. A welcome refresh can include groceries, fresh linen and seasonal flowers.',
     icon: Camera,
   },
 ];
@@ -49,8 +49,8 @@ export function PromiseTimeline() {
             Free Vetting Consultation First, Zero Upfront Pressure
           </h2>
           <p className="text-sm sm:text-base text-[#121212]/70 leading-relaxed">
-            Built around personal trust for Pretoria East families, whether you are flying abroad or
-            staying home and reclaiming your December weekends.
+            Built around personal trust for North London households, whether you are travelling or
+            staying home and reclaiming time for the things you enjoy.
           </p>
         </div>
 

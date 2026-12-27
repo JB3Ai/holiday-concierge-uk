@@ -60,9 +60,9 @@ export function ClientPortalShowcase({ onOpenPortal }: ClientPortalShowcaseProps
               <div className="flex-1 bg-[#121212] border border-white/10 rounded-[1.35rem] overflow-hidden flex flex-col">
                 <div className="px-4 py-3 bg-[#181818] border-b border-white/10 flex items-center justify-between">
                   <div>
-                    <p className="text-[10px] font-mono text-[#C5A059]">PEH-2026-WKL</p>
+                    <p className="text-[10px] font-mono text-[#C5A059]">HCL-2026-N3</p>
                     <p className="font-display text-base font-medium text-[#FAF9F6]">
-                      Waterkloof Residence
+                      Finchley Residence
                     </p>
                   </div>
                   <span className="text-[10px] text-[#FAF9F6]/60">Day 04</span>
@@ -70,8 +70,8 @@ export function ClientPortalShowcase({ onOpenPortal }: ClientPortalShowcaseProps
 
                 <div className="aspect-[4/3] w-full bg-[#0E0E0E]">
                   <ResilientImage
-                    src="/images/portal_daily_update_pet_1794747603008.jpg"
-                    alt="Two Rhodesian Ridgebacks enjoying morning sunshine on a Pretoria East patio"
+                    src="/images/london-dog-walk.jpg"
+                    alt="A calm dog walk outside a leafy North London terrace"
                     fallbackTitle="Morning Pet Check-In"
                     className="w-full h-full object-cover"
                   />
@@ -86,8 +86,8 @@ export function ClientPortalShowcase({ onOpenPortal }: ClientPortalShowcaseProps
                       <span className="font-mono text-[#FAF9F6]/55">23 Dec</span>
                     </div>
                     <p className="text-xs text-[#FAF9F6]/85 leading-relaxed">
-                      “Zuri &amp; Rocco finished their 45-minute garden walk and salmon-oil
-                      breakfast. Both girls played fetch with them before the morning heat.”
+                      “The morning walk went smoothly, breakfast was enjoyed, and fresh water was
+                      topped up before the day began.”
                     </p>
                   </div>
 
@@ -98,7 +98,7 @@ export function ClientPortalShowcase({ onOpenPortal }: ClientPortalShowcaseProps
                     </div>
                     <div className="flex items-center gap-2">
                       <Zap className="w-3.5 h-3.5 text-[#C5A059]" aria-hidden="true" />
-                      <span>Solar Inverter · 98% Charged</span>
+                      <span>Heating &amp; Entryway · Checked</span>
                     </div>
                   </div>
                 </div>
@@ -121,9 +121,9 @@ export function ClientPortalShowcase({ onOpenPortal }: ClientPortalShowcaseProps
               <div className="flex-1 bg-[#121212] border border-white/10 rounded-[1.35rem] overflow-hidden flex flex-col">
                 <div className="px-4 py-3 bg-[#181818] border-b border-white/10 flex items-center justify-between">
                   <div>
-                    <p className="text-[10px] font-mono text-[#C5A059]">PEH-2026-FGL</p>
+                    <p className="text-[10px] font-mono text-[#C5A059]">HCL-2026-NW</p>
                     <p className="font-display text-base font-medium text-[#FAF9F6]">
-                      Faerie Glen Home
+                      Hampstead Home
                     </p>
                   </div>
                   <span className="text-[10px] text-[#FAF9F6]/60">Day 06</span>
@@ -131,8 +131,8 @@ export function ClientPortalShowcase({ onOpenPortal }: ClientPortalShowcaseProps
 
                 <div className="aspect-[4/3] w-full bg-[#0E0E0E]">
                   <ResilientImage
-                    src="/images/service_estate_pet_care_1794747601774.jpg"
-                    alt="Golden retriever resting calmly on a clean travertine terrace at dusk"
+                    src="/images/london-house-manager-kitchen.jpg"
+                    alt="House manager and owner reviewing household arrangements in a bright London kitchen"
                     fallbackTitle="Evening Residence Sweep"
                     className="w-full h-full object-cover"
                   />
@@ -147,16 +147,15 @@ export function ClientPortalShowcase({ onOpenPortal }: ClientPortalShowcaseProps
                       <span className="font-mono text-[#FAF9F6]/55">24 Dec</span>
                     </div>
                     <p className="text-xs text-[#FAF9F6]/85 leading-relaxed">
-                      “Brief afternoon thunder passed cleanly. Patio cushions stowed, Barnaby
-                      settled inside after evening medication, municipal bins rolled in, and beams
-                      armed.”
+                      “The entrance and household spaces were checked, deliveries were brought in,
+                      and the pet settled comfortably indoors.”
                     </p>
                   </div>
 
                   <div className="pt-2.5 border-t border-white/10 space-y-1.5 text-[11px] text-[#FAF9F6]/80">
                     <div className="flex items-center gap-2">
                       <Droplets className="w-3.5 h-3.5 text-[#C5A059]" aria-hidden="true" />
-                      <span>Pool pH 7.4 · Storm Drains Clear</span>
+                      <span>Home Checks Complete · Entrance Secure</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#C5A059]" aria-hidden="true" />
@@ -171,7 +170,7 @@ export function ClientPortalShowcase({ onOpenPortal }: ClientPortalShowcaseProps
             </p>
           </div>
 
-          {/* Example Phone 3: Welcome Refresh & Live ZAR Ledger */}
+          {/* Example Phone 3: Welcome Refresh & Live GBP Ledger */}
           <div className="flex flex-col items-center">
             <div className="w-full max-w-[340px] flex-1 bg-[#1A1A1A] border-[3px] border-[#2C2C2E] rounded-[2rem] p-3 shadow-2xl flex flex-col">
               <div className="flex items-center justify-between px-3 pt-1 pb-2.5 text-[10px] font-mono text-[#FAF9F6]/60">
@@ -183,9 +182,9 @@ export function ClientPortalShowcase({ onOpenPortal }: ClientPortalShowcaseProps
               <div className="flex-1 bg-[#121212] border border-white/10 rounded-[1.35rem] overflow-hidden flex flex-col">
                 <div className="px-4 py-3 bg-[#181818] border-b border-white/10 flex items-center justify-between">
                   <div>
-                    <p className="text-[10px] font-mono text-[#C5A059]">PEH-2026-SLV</p>
+                    <p className="text-[10px] font-mono text-[#C5A059]">HCL-2026-NW</p>
                     <p className="font-display text-base font-medium text-[#FAF9F6]">
-                      Silver Lakes Home
+                      Golders Green Home
                     </p>
                   </div>
                   <span className="text-[10px] text-[#C5A059]">Return Day</span>
@@ -193,8 +192,8 @@ export function ClientPortalShowcase({ onOpenPortal }: ClientPortalShowcaseProps
 
                 <div className="aspect-[16/9] w-full bg-[#0E0E0E]">
                   <ResilientImage
-                    src="/images/service_welcome_reset_1794747602927.jpg"
-                    alt="Fresh proteas, crystal carafe, and spotless alabaster kitchen counter prepared for return"
+                    src="/images/london-arrival-welcome.jpg"
+                    alt="Bright London kitchen prepared with flowers, groceries and a welcome note"
                     fallbackTitle="Welcome Home Refresh"
                     className="w-full h-full object-cover"
                   />
@@ -208,19 +207,19 @@ export function ClientPortalShowcase({ onOpenPortal }: ClientPortalShowcaseProps
                     <div className="space-y-1.5 text-[11px] tabular-nums">
                       <div className="flex justify-between text-[#FAF9F6]/70">
                         <span>50% Deposit Settled</span>
-                        <span className="text-[#C5A059]">− R7,500</span>
+                        <span className="text-[#C5A059]">− £330.00</span>
                       </div>
                       <div className="flex justify-between text-[#FAF9F6]/85">
-                        <span>Woolworths Milk, Bread &amp; Flowers</span>
-                        <span>+ R245</span>
+                        <span>Welcome groceries &amp; flowers</span>
+                        <span>+ £10.78</span>
                       </div>
                       <div className="flex justify-between text-[#FAF9F6]/85">
-                        <span>Pool Chlorine (4kg)</span>
-                        <span>+ R220</span>
+                        <span>Household supplies</span>
+                        <span>+ £9.68</span>
                       </div>
                       <div className="flex justify-between text-[#FAF9F6] font-semibold pt-1.5 border-t border-white/10">
                         <span>Final Balance Due</span>
-                        <span className="text-[#C5A059]">R7,965</span>
+                        <span className="text-[#C5A059]">£350.46</span>
                       </div>
                     </div>
                   </div>

@@ -23,6 +23,7 @@ import {
   PetOnboardingProfile,
   ResidenceOnboardingDossier,
 } from '../../types/concierge';
+import { APP_LOCALE, APP_TIME_ZONE } from '../../data/config';
 
 interface OnboardingFormTabProps {
   dossier: ResidenceOnboardingDossier;
@@ -130,7 +131,13 @@ export function OnboardingFormTab({
         stepErrors.push('Please specify your gate access / intercom procedure.');
       }
       if (draft.armedResponseCompanyAndPassword.trim().length < 3) {
-        stepErrors.push('Please include your armed response company & password.');
+        stepErrors.push('Please include your alarm provider or security access details.');
+      }
+      if (!draft.scopeAcknowledged) {
+        stepErrors.push('Please accept the UK scope acknowledgement.');
+      }
+      if (!draft.gdprConsent) {
+        stepErrors.push('Please confirm the GDPR update-recipient consent.');
       }
     }
     if (step === 2) {
@@ -189,9 +196,11 @@ export function OnboardingFormTab({
       onSaveDossier(savedRecord);
       setSavedNotice({
         dossierId: response.dossierId,
-        savedAtLabel: new Date(response.savedAtIso).toLocaleTimeString('en-ZA', {
+        savedAtLabel: new Date(response.savedAtIso).toLocaleTimeString(APP_LOCALE, {
           hour: '2-digit',
           minute: '2-digit',
+          timeZone: APP_TIME_ZONE,
+          timeZoneName: 'short',
         }),
       });
     } catch (error) {
@@ -290,7 +299,7 @@ export function OnboardingFormTab({
                   Dossier Saved ({savedNotice.dossierId})
                 </p>
                 <p className="text-[11px] text-[#FAF9F6]/65 mt-0.5">
-                  Synced at {savedNotice.savedAtLabel} SAST · Ready for handover
+                  Synced at {savedNotice.savedAtLabel} UK time · Ready for handover
                 </p>
               </div>
             </div>
@@ -319,7 +328,7 @@ export function OnboardingFormTab({
                   01. Residence &amp; Security Protocols
                 </h4>
                 <p className="text-xs sm:text-sm text-[#FAF9F6]/65 mt-1">
-                  Home access, armed response credentials, utility shut-offs, and bin collection
+                  Home access, security details, utility shut-offs, and bin collection
                   days.
                 </p>
               </div>
@@ -336,7 +345,7 @@ export function OnboardingFormTab({
                   type="text"
                   value={draft.residenceNameAndAddress}
                   onChange={(e) => updateField('residenceNameAndAddress', e.target.value)}
-                  placeholder="e.g. 18 Rigel Avenue North, Waterkloof, Pretoria East"
+                  placeholder="e.g. 19 Litchfield Grove, Finchley, N3 2JH"
                   className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-[#121212] border border-white/20 rounded-sm text-[#FAF9F6] focus:outline-none focus:border-[#C5A059]"
                 />
               </div>
@@ -363,7 +372,7 @@ export function OnboardingFormTab({
                   htmlFor="onb-armed"
                   className="block text-xs font-semibold tracking-wide text-[#FAF9F6]/85 mb-1.5"
                 >
-                  Armed Response Company &amp; Security Password *
+                  Alarm / Security Provider &amp; Verbal Password *
                 </label>
                 <input
                   id="onb-armed"
@@ -372,7 +381,7 @@ export function OnboardingFormTab({
                   onChange={(e) =>
                     updateField('armedResponseCompanyAndPassword', e.target.value)
                   }
-                  placeholder="e.g. Brinant Security · Verbal Password"
+                  placeholder="e.g. preferred security provider · verbal password"
                   className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-[#121212] border border-white/20 rounded-sm text-[#FAF9F6] focus:outline-none focus:border-[#C5A059]"
                 />
               </div>
@@ -410,6 +419,96 @@ export function OnboardingFormTab({
                   className="w-full px-3.5 py-2.5 text-sm bg-[#121212] border border-white/20 rounded-sm text-[#FAF9F6] focus:outline-none focus:border-[#C5A059]"
                 />
               </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="onb-region" className="block text-xs font-semibold tracking-wide text-[#FAF9F6]/85 mb-1.5">
+                    Service Region
+                  </label>
+                  <select
+                    id="onb-region"
+                    value={draft.regionZone}
+                    onChange={(e) => updateField('regionZone', e.target.value === 'extended-radius' ? 'extended-radius' : 'core')}
+                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-[#121212] border border-white/20 rounded-sm text-[#FAF9F6]"
+                  >
+                    <option value="core">N3 / North &amp; North-West London</option>
+                    <option value="extended-radius">Extended Radius - up to 50 miles, review required</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="onb-referral" className="block text-xs font-semibold tracking-wide text-[#FAF9F6]/85 mb-1.5">
+                    Referral Source
+                  </label>
+                  <select
+                    id="onb-referral"
+                    value={draft.referralSource}
+                    onChange={(e) => updateField('referralSource', e.target.value as ResidenceOnboardingDossier['referralSource'])}
+                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-[#121212] border border-white/20 rounded-sm text-[#FAF9F6]"
+                  >
+                    <option value="direct">Direct</option>
+                    <option value="buying_agent">Buying agent</option>
+                    <option value="solicitor">Solicitor</option>
+                    <option value="letting_agent">Letting agent</option>
+                    <option value="expat_network">Expat network</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="onb-remote" className="block text-xs font-semibold tracking-wide text-[#FAF9F6]/85 mb-1.5">
+                  Family / Remote Owner Update Recipients
+                </label>
+                <input
+                  id="onb-remote"
+                  type="text"
+                  value={draft.remoteUpdateRecipients}
+                  onChange={(e) => updateField('remoteUpdateRecipients', e.target.value)}
+                  placeholder="Names, email addresses or WhatsApp numbers, including time-zone preferences"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-[#121212] border border-white/20 rounded-sm text-[#FAF9F6]"
+                />
+              </div>
+
+              <fieldset>
+                <legend className="block text-xs font-semibold tracking-wide text-[#FAF9F6]/85 mb-2">
+                  Primary Audience
+                </legend>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                  {['Entrepreneur / Founder', 'Elderly / Family-Managed', 'Disabled or Recovering', 'Event Host', 'Holidaymaker', 'Emergency / Relocation'].map((tag) => (
+                    <label key={tag} className="flex items-start gap-2 p-2.5 border border-white/15 rounded-sm text-xs text-[#FAF9F6]/75">
+                      <input
+                        type="checkbox"
+                        checked={draft.primaryAudienceTags.includes(tag)}
+                        onChange={(event) => {
+                          updateField(
+                            'primaryAudienceTags',
+                            event.target.checked
+                              ? [...draft.primaryAudienceTags, tag]
+                              : draft.primaryAudienceTags.filter((item) => item !== tag)
+                          );
+                        }}
+                        className="mt-0.5"
+                      />
+                      {tag}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <label className="flex items-start gap-3 text-xs text-[#FAF9F6]/80">
+                <input type="checkbox" checked={draft.partnerReferral} onChange={(e) => updateField('partnerReferral', e.target.checked)} className="mt-0.5" />
+                Partner referral / white-label reporting arrangement
+              </label>
+
+              <label className="flex items-start gap-3 p-3 border border-[#C5A059]/40 rounded-sm text-xs text-[#FAF9F6]/80">
+                <input type="checkbox" checked={draft.scopeAcknowledged} onChange={(e) => updateField('scopeAcknowledged', e.target.checked)} className="mt-0.5" />
+                <span>I understand this service provides non-medical, non-regulated coordination, not CQC personal care, legal, tax or financial advice. In life/safety emergencies, 999 or 111 is contacted first.</span>
+              </label>
+
+              <label className="flex items-start gap-3 text-xs text-[#FAF9F6]/80">
+                <input type="checkbox" checked={draft.gdprConsent} onChange={(e) => updateField('gdprConsent', e.target.checked)} className="mt-0.5" />
+                <span>I consent to the listed family or remote recipients receiving agreed updates, statements and GDPR-compliant service communications.</span>
+              </label>
             </div>
           )}
 
@@ -479,7 +578,7 @@ export function OnboardingFormTab({
                           type="text"
                           value={pet.breed}
                           onChange={(e) => handleUpdatePet(pet.id, 'breed', e.target.value)}
-                          placeholder="e.g. Rhodesian Ridgeback (4 yrs)"
+                          placeholder="e.g. Cocker Spaniel (4 yrs)"
                           className="w-full min-h-[42px] px-3 py-2 text-sm bg-[#1A1A1A] border border-white/15 rounded-sm text-[#FAF9F6] focus:outline-none focus:border-[#C5A059]"
                         />
                       </div>
@@ -810,7 +909,7 @@ export function OnboardingFormTab({
                   onChange={(e) =>
                     updateEmergencyContact('secondaryContact', 'fullName', e.target.value)
                   }
-                  placeholder="Trusted neighbour or Pretoria relative"
+                  placeholder="Trusted neighbour or local contact"
                   className="w-full min-h-[42px] px-3 py-2 text-sm bg-[#1A1A1A] border border-white/15 rounded-sm text-[#FAF9F6] focus:outline-none focus:border-[#C5A059]"
                 />
               </div>
@@ -931,11 +1030,12 @@ export function OnboardingFormTab({
                   WhatsApp Alert Draft Ready ({urgentAlertResult.alertId})
                 </span>
                 <span className="font-mono text-[11px] text-[#FAF9F6]/60">
-                  {new Date(urgentAlertResult.preparedAtIso).toLocaleTimeString('en-ZA', {
+                  {new Date(urgentAlertResult.preparedAtIso).toLocaleTimeString(APP_LOCALE, {
                     hour: '2-digit',
                     minute: '2-digit',
+                    timeZone: APP_TIME_ZONE,
+                    timeZoneName: 'short',
                   })}{' '}
-                  SAST
                 </span>
               </div>
               <p className="text-[#FAF9F6]/75">

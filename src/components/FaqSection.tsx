@@ -19,7 +19,7 @@ const FAQ_ITEMS: FaqItem[] = [
     category: 'Vetting & Booking',
     question: 'How does your free vetting consultation work before we confirm a booking?',
     answer:
-      'Every new client begins with a complimentary Online Video Call or In-Home Meet & Greet in Pretoria East. We walk through your home routines, answer your questions, and conduct a mandatory pet introduction session so you can observe firsthand how comfortably your animals respond to us. No deposit or booking fee is ever requested until after we have met and both sides are completely confident.',
+      'Every new client begins with a complimentary online video call or in-home meet and greet in North London. We talk through your home routines, answer questions and introduce ourselves to your pets. No deposit or booking fee is requested until after we have met and both sides are comfortable.',
   },
   {
     id: 'faq-pet-compatibility',
@@ -28,7 +28,7 @@ const FAQ_ITEMS: FaqItem[] = [
     question:
       'How do you ensure protective, shy, or high-energy dogs are comfortable with your daughters?',
     answer:
-      'Pet safety and calm body language come first. During the in-home introduction, we follow your lead on your dogs’ boundaries and favourite rewards. While I manage gate security, leashed street walks, and feeding schedules, our daughters engage only in supervised, gentle garden playtime suited to each dog’s temperament. If a pet prefers quiet company over energetic play, we respect that pace completely.',
+      'Pet safety and calm body language come first. During the in-home introduction, we follow your lead on your pets’ boundaries, routines and favourite rewards. We tailor walks, feeding schedules and companionship to each animal. If a pet prefers quiet company over energetic play, we respect that pace.',
   },
   {
     id: 'faq-insurance-liability',
@@ -36,24 +36,24 @@ const FAQ_ITEMS: FaqItem[] = [
     category: 'Home & Transport',
     question: 'What security arrangements do we agree on before a home stay?',
     answer:
-      'Before handover, we provide SA ID copies for estate/boomed-area clearance, register our emergency contacts, and follow your exact armed-response password and alarm zone protocols.',
+      'Before handover, we agree key-safe or key-handover arrangements, emergency contacts and any alarm instructions. We follow the access and security procedures you provide.',
   },
   {
     id: 'faq-medication-storms',
     number: '04',
     category: 'Pet Compatibility',
     question:
-      'Can you handle senior dogs on daily medication or pets anxious during Pretoria thunderstorms?',
+      'Can you care for senior pets on medication or pets anxious during noisy weather?',
     answer:
-      'Yes. In your Digital Residence Dossier, you log exact dosage times, dietary allergies, and your Pretoria veterinarian’s direct number. Because we stay on-site (24/7 tier) rather than rushing in for a 15-minute drop-in, we monitor afternoon Highveld storms, close curtains early, keep noise-sensitive pets calm indoors, and verify solar inverters and DB trips after lightning.',
+      'Yes. In your residence and pet profile, you can record medication times, dietary needs and your veterinary practice’s contact details. We follow your instructions, keep noise-sensitive pets comfortable indoors and report any concerns promptly.',
   },
   {
     id: 'faq-at-home-support',
     number: '05',
     category: 'Vetting & Booking',
-    question: 'Do we have to be away on holiday to book Pretoria East Home & Pet Concierge?',
+    question: 'Do we have to be away on holiday to book Holiday Concierge London?',
     answer:
-      'Not at all. Many local families book us while they are right at home, especially in December, to offload municipal bin days, pool upkeep, window washing, airport pickups, trusted school/activity runs, supervised family helpers, or guided day trips for visiting relatives and children.',
+      'Not at all. You can book support while you are at home, too. We can help with household routines, errands, airport transfers, school runs, guest preparation and local outings.',
   },
   {
     id: 'faq-payment-deposit',
@@ -61,7 +61,7 @@ const FAQ_ITEMS: FaqItem[] = [
     category: 'Vetting & Booking',
     question: 'When are the 50% booking deposit and out-of-pocket incidentals settled?',
     answer:
-      'Only after your free consultation is approved do we issue a formal invoice for the 50% deposit to lock your calendar dates. The remaining 50% stay balance, plus any pre-approved, receipted incidentals like pool chlorine or your Woolworths Welcome Home groceries, is itemized transparently in your Client Portal ledger and settled at the end of your stay.',
+      'After your free consultation is approved, we issue an invoice for the 50% deposit to reserve your dates. The remaining balance and any pre-approved, receipted expenses are itemised in your Client Portal statement.',
   },
   {
     id: 'faq-vehicle-chauffeur',
@@ -69,15 +69,15 @@ const FAQ_ITEMS: FaqItem[] = [
     category: 'Home & Transport',
     question: 'How do private chauffeur trips and airport pickups work?',
     answer:
-      'Every OR Tambo, Lanseria, school-run, or curated day-trip transfer is driven personally by our vetted family team, never outsourced to unknown ride-share drivers. We track flight arrivals in real time, confirm every pickup via WhatsApp.',
+      'Airport transfers to Heathrow, Luton, Stansted or London City can be arranged by request, along with school runs and local outings. Pickup details are agreed in advance and confirmed directly.',
   },
   {
     id: 'faq-boundary-coverage',
     number: '08',
     category: 'Vetting & Booking',
-    question: 'What if our residence sits just outside the red Pretoria East map boundary?',
+    question: 'What if our home is outside the core North London service area?',
     answer:
-      'Our zero-surcharge core zone covers Waterkloof, Menlo Park, Lynnwood, Faerie Glen, Garsfontein, Silver Lakes, Moreleta Park, Mooikloof, Erasmuskloof, and Monument Park. If your home is in a neighbouring Pretoria suburb such as Irene, Woodhill, or Brooklyn, select “Outside Boundary” in your consultation request and we will provide a straightforward custom travel rate.',
+      'Our core booking zone is N3 and North or North-West London, including Finchley, Hampstead, Highgate, Muswell Hill, Crouch End, Golders Green and Barnet. Select “Extended Radius (up to 50 miles)” in your enquiry. We will review travel and confirm any surcharge before providing a final quote.',
   },
 ];
 
@@ -131,7 +131,7 @@ export function FaqSection({ onRequestConsultation }: FaqSectionProps) {
               </h2>
               <p className="text-sm text-[#121212]/70 leading-relaxed">
                 Straightforward answers on how we protect your home, introduce ourselves to your
-                animals, and arrange transport across Pretoria East.
+                animals and arrange support across North and North-West London.
               </p>
             </div>
 
@@ -168,8 +168,8 @@ export function FaqSection({ onRequestConsultation }: FaqSectionProps) {
                 Prefer to ask us directly?
               </p>
               <p className="text-xs sm:text-sm text-[#FAF9F6]/75 leading-relaxed">
-                Schedule your free online or in-home meet-and-greet, or message us directly on
-                WhatsApp about specific pets, alarm systems, or December dates.
+                Arrange a free online or in-home meet and greet, or message us directly on WhatsApp
+                about your home, pets or dates.
               </p>
               <div className="flex flex-col gap-2.5 pt-1">
                 <button

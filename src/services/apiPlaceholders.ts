@@ -1,5 +1,6 @@
-import { PRICING_RATES, formatZarRate } from '../data/pricing';
-import { BRAND_NAME, WHATSAPP_BASE_URL } from '../data/services';
+import { PRICING_RATES, formatGbpRate } from '../data/pricing';
+import { BRAND_NAME, BUSINESS_CONTACT, WHATSAPP_BASE_URL } from '../data/services';
+import { APP_CURRENCY, APP_LOCALE } from '../data/config';
 import {
   ClientContactDetails,
   IncidentalExpenseItem,
@@ -21,9 +22,9 @@ export interface QuotePayload {
 export interface PaystackInvoiceResponse {
   provider: 'paystack';
   requestCode: string;
-  amountZar: number;
+  amountGbp: number;
   amountKoboOrCents: number;
-  currency: 'ZAR';
+  currency: 'GBP';
   expiresAtIso: string;
   emailSent: boolean;
 }
@@ -52,11 +53,13 @@ export interface SupabaseOnboardingSaveResponse {
   targetTable: 'onboarding_dossiers';
 }
 
-function formatCurrencyZar(amount: number): string {
-  return `R${amount.toLocaleString('en-ZA', {
+function formatCurrencyGbp(amount: number): string {
+  return new Intl.NumberFormat(APP_LOCALE, {
+    style: 'currency',
+    currency: APP_CURRENCY,
     minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
-  })}`;
+  }).format(amount);
 }
 
 export async function createPaystackDepositInvoice(
@@ -115,7 +118,7 @@ export function sendWhatsAppQuoteSummary(
 
   const contextLabel =
     quoteInput.stayContext === 'away-travel'
-      ? 'Traveling Away from Home'
+      ? 'Travelling Away from Home'
       : 'At-Home Support (Offloading Chores & Errands)';
 
   const addOns: string[] = [];
@@ -123,14 +126,14 @@ export function sendWhatsAppQuoteSummary(
     addOns.push(`Airport Transfers (${quoteInput.airportTrips} trip(s))`);
   }
   if (quoteInput.includeWelcomeReset) {
-    addOns.push(`Welcome Home Refresh (${formatZarRate(PRICING_RATES.welcomeHomeResetFlatZar)})`);
+    addOns.push(`Welcome Home Refresh (${formatGbpRate(PRICING_RATES.welcomeHomeResetFlatGbp)})`);
   }
   if (quoteInput.includePreArrivalMaintenance) {
-    addOns.push(`Pre-Arrival Power Wash / Maintenance (${formatZarRate(PRICING_RATES.preArrivalMaintenanceFlatZar)})`);
+    addOns.push(`Pre-Arrival Power Wash / Maintenance (${formatGbpRate(PRICING_RATES.preArrivalMaintenanceFlatGbp)})`);
   }
   if (breakdown.conciergeDrivingSubtotal > 0) {
     addOns.push(
-      `Trusted Chauffeur / Errands (${quoteInput.errandHours}h / ${quoteInput.errandKilometers}km)`
+      `Trusted Chauffeur / Errands (${quoteInput.errandHours}h / ${quoteInput.errandMiles} miles)`
     );
   }
   if (quoteInput.selectedDayTrips.length > 0) {
@@ -153,7 +156,13 @@ export function sendWhatsAppQuoteSummary(
     `Dates: ${quoteInput.checkInDate} to ${quoteInput.checkOutDate} (${breakdown.totalDays} days${breakdown.peakFestiveDays > 0 ? `, incl. ${breakdown.peakFestiveDays} Peak Festive days` : ''})`,
     `Pets: ${quoteInput.petCount} (${quoteInput.petSpeciesSummary || 'Standard care'})`,
     `Selected Add-Ons: ${addOns.length > 0 ? addOns.join(' | ') : 'None'}`,
-    `Estimated ZAR Quote: ${formatCurrencyZar(breakdown.estimatedTotal)}${breakdown.hasCustomQuotedItems ? ' (+ On-Request Items)' : ''}`,
+    ...(breakdown.requiresManualTravelReview
+      ? [`Service area: Extended Radius (up to 50 miles)`, 'Travel surcharge: Manual review required before a final quote.']
+      : []),
+    breakdown.requiresManualTravelReview
+      ? 'Indicative service subtotal only. A final GBP quote, including any travel surcharge, will follow manual review.'
+      : `Estimated GBP Quote: ${formatCurrencyGbp(breakdown.estimatedTotal)}${breakdown.hasCustomQuotedItems ? ' (+ On-Request Items)' : ''}`,
+    `Concierge lead: ${BUSINESS_CONTACT.name} · ${BUSINESS_CONTACT.email} · ${BUSINESS_CONTACT.phone}`,
     `Note: Ready to schedule our free meet-and-greet & pet introduction before locking dates.`,
     ...(quoteData.portalUrl ? [`Private Client Portal: ${quoteData.portalUrl}`] : []),
   ].join('\n');
@@ -207,14 +216,14 @@ export async function logStayIncidentalExpense(
   if (receiptFile) {
     const form = new FormData();
     form.set('description', expense.description);
-    form.set('amountZar', String(expense.amountZar));
+    form.set('amountGbp', String(expense.amountGbp));
     form.set('loggedBy', expense.loggedBy);
     form.set('receipt', receiptFile);
     body = form;
   } else {
     body = JSON.stringify({
       description: expense.description,
-      amountZar: expense.amountZar,
+      amountGbp: expense.amountGbp,
       loggedBy: expense.loggedBy,
     });
   }

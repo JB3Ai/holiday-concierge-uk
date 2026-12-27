@@ -17,14 +17,16 @@ import {
 import {
   BRAND_NAME,
   CURATED_DAY_TRIPS,
-  PRETORIA_SUBURBS,
+  LONDON_SUBURBS,
+  EXTENDED_RADIUS_LABEL,
   SPECIALIST_ON_REQUEST_SERVICES,
 } from '../data/services';
-import { PRICING_RATES, formatZarRate } from '../data/pricing';
+import { PRICING_RATES, formatGbpRate } from '../data/pricing';
+import { APP_LOCALE, APP_TIME_ZONE } from '../data/config';
 import { ConsultationRequestResult } from '../services/apiPlaceholders';
 import {
   calculateQuoteBreakdown,
-  formatZar,
+  formatGbp,
   requestFreeConsultation,
 } from '../services/conciergeApi';
 import {
@@ -48,7 +50,7 @@ type FormErrors = Partial<Record<FormField, string>>;
 
 const INITIAL_CONTACT: ClientContactDetails = {
   fullName: '',
-  suburbOrResidence: PRETORIA_SUBURBS[0],
+  suburbOrResidence: LONDON_SUBURBS[0],
   whatsappPhone: '',
   email: '',
   specialInstructions: '',
@@ -62,15 +64,15 @@ const BASE_TIERS: Array<{
 }> = [
   {
     id: 'vip-24-7',
-    title: '24/7 Live-In Residence & Pet Care',
-    rateLabel: `${formatZarRate(PRICING_RATES.vipDailyRateZar)} / day`,
+    title: 'Specialist Live-In or Daily Residence Care',
+    rateLabel: `${formatGbpRate(PRICING_RATES.vipDailyRateGbp)} / day`,
     description:
       'Continuous live-in presence, dog feeding/playtime, watering plants, bin collection, pool upkeep, and timed daily WhatsApp updates.',
   },
   {
     id: 'daily-drop-in',
     title: 'Daily Check-In Visits',
-    rateLabel: `${formatZarRate(PRICING_RATES.dailyDropInRateZar)} / day`,
+    rateLabel: `${formatGbpRate(PRICING_RATES.dailyDropInRateGbp)} / day`,
     description:
       'Morning & evening home visits for feeding, supervised playtime, municipal bin days, post collection, and pool/plant checks.',
   },
@@ -319,7 +321,7 @@ export function QuoteBookingSection({
       errors.fullName = 'Please enter your Full Name.';
     }
     if (!contact.whatsappPhone.trim() || contact.whatsappPhone.replace(/\D/g, '').length < 9) {
-      errors.whatsapp = 'Please enter a valid South African WhatsApp number (at least 9 digits).';
+      errors.whatsapp = 'Please enter a valid WhatsApp number with at least 9 digits.';
     }
     if (!contact.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim())) {
       errors.email = 'Please enter a valid Email Address for your quote and consultation summary.';
@@ -371,10 +373,11 @@ export function QuoteBookingSection({
     window.print();
   };
 
-  const proFormaDate = new Date().toLocaleDateString('en-ZA', {
+  const proFormaDate = new Date().toLocaleDateString(APP_LOCALE, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
+    timeZone: APP_TIME_ZONE,
   });
 
   return (
@@ -429,7 +432,7 @@ export function QuoteBookingSection({
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-[#121212]/65 mb-4">
-                Whether you are traveling or relaxing at home wanting to offload December chores and
+                Whether you are travelling or relaxing at home and want to offload seasonal chores and
                 driving, select your dates below.
               </p>
 
@@ -444,7 +447,7 @@ export function QuoteBookingSection({
                     {
                       id: 'away-travel' as StayContextMode,
                       title: 'We Are Traveling / Away',
-                      desc: '24/7 live-in residence care, pets & timed photo dispatches',
+                      desc: 'Specialist live-in or visit-based household and pet care',
                       icon: Plane,
                     },
                     {
@@ -489,6 +492,37 @@ export function QuoteBookingSection({
                     </button>
                   );
                 })}
+              </div>
+
+              <div className="mb-4">
+                <label
+                  htmlFor="service-area-tier"
+                  className="block text-xs font-semibold tracking-wide text-[#121212]/80 mb-1.5"
+                >
+                  Booking Zone
+                </label>
+                <select
+                  id="service-area-tier"
+                  value={quoteInput.serviceAreaTier}
+                  onChange={(e) =>
+                    updateField(
+                      'serviceAreaTier',
+                      e.target.value === 'extended-radius' ? 'extended-radius' : 'core'
+                    )
+                  }
+                  className="w-full min-h-[46px] px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#121212]/20 rounded-sm text-[#121212] focus:outline-none focus:border-[#C5A059]"
+                >
+                  <option value="core">N3 / North &amp; North-West London</option>
+                  <option value="extended-radius">
+                    Extended Radius (up to 50 miles) - manual travel-surcharge review
+                  </option>
+                </select>
+                {quoteInput.serviceAreaTier === 'extended-radius' && (
+                  <p className="mt-2 text-xs text-[#8A6A2B]" role="status">
+                    Travel costs are not included in the standard estimate. We will confirm a final
+                    GBP quote after manual review.
+                  </p>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -550,7 +584,7 @@ export function QuoteBookingSection({
 
               {breakdown.totalDays <= 0 ? (
                 <p className="mt-3 text-xs text-[#991B1B] font-medium">
-                  Select an End Date after your Start Date to compute your ZAR estimate.
+                  Select an end date after your start date to calculate your estimate.
                 </p>
               ) : breakdown.hasFestiveDates ? (
                 <div className="mt-4 p-3.5 bg-[#FAF5EB] border border-[#C5A059]/60 rounded-sm text-xs sm:text-sm text-[#121212] flex items-center justify-between gap-3 tabular-nums">
@@ -562,7 +596,7 @@ export function QuoteBookingSection({
                     Jan 2 (+25% surcharge).
                   </span>
                   <span className="font-semibold text-[#8A6A2B] whitespace-nowrap">
-                    +{formatZar(breakdown.peakSurchargeSubtotal)}
+                    +{formatGbp(breakdown.peakSurchargeSubtotal)}
                   </span>
                 </div>
               ) : (
@@ -649,7 +683,7 @@ export function QuoteBookingSection({
                       Airport Drop-off / Pick-up Transfers
                     </span>
                     <span className="block text-xs text-[#121212]/65">
-                      Trusted private chauffeur to OR Tambo or Lanseria · {formatZarRate(PRICING_RATES.airportTransferTripZar)} per trip
+                      Trusted private chauffeur to Heathrow, Luton, Stansted or London City · {formatGbpRate(PRICING_RATES.airportTransferTripGbp)} per trip
                     </span>
                   </div>
 
@@ -697,7 +731,7 @@ export function QuoteBookingSection({
                       </span>
                     </div>
                     <span className="text-sm font-semibold text-[#8A6A2B] tabular-nums whitespace-nowrap">
-                      + {formatZarRate(PRICING_RATES.welcomeHomeResetFlatZar)}
+                      + {formatGbpRate(PRICING_RATES.welcomeHomeResetFlatGbp)}
                     </span>
                   </div>
                 </label>
@@ -723,7 +757,7 @@ export function QuoteBookingSection({
                       </span>
                     </div>
                     <span className="text-sm font-semibold text-[#8A6A2B] tabular-nums whitespace-nowrap">
-                      + {formatZarRate(PRICING_RATES.preArrivalMaintenanceFlatZar)}
+                      + {formatGbpRate(PRICING_RATES.preArrivalMaintenanceFlatGbp)}
                     </span>
                   </div>
                 </label>
@@ -762,7 +796,7 @@ export function QuoteBookingSection({
                       htmlFor="errand-hours"
                       className="block text-xs font-semibold tracking-wide text-[#121212]/80 mb-1.5"
                     >
-                      Chauffeur / Errands ({formatZarRate(PRICING_RATES.conciergeDrivingHourlyZar)}/hr)
+                      Chauffeur / Errands ({formatGbpRate(PRICING_RATES.conciergeDrivingHourlyGbp)}/hr)
                     </label>
                     <input
                       id="errand-hours"
@@ -779,20 +813,20 @@ export function QuoteBookingSection({
 
                   <div>
                     <label
-                      htmlFor="errand-km"
+                      htmlFor="errand-miles"
                       className="block text-xs font-semibold tracking-wide text-[#121212]/80 mb-1.5"
                     >
-                      Est. Chauffeur km ({formatZarRate(PRICING_RATES.conciergeDrivingPerKmZar)}/km)
+                      Est. Chauffeur miles ({formatGbpRate(PRICING_RATES.conciergeDrivingPerMileGbp)}/mile)
                     </label>
                     <input
-                      id="errand-km"
+                      id="errand-miles"
                       type="number"
                       min={0}
                       max={1000}
                       step={5}
-                      value={quoteInput.errandKilometers}
+                      value={quoteInput.errandMiles}
                       onChange={(e) =>
-                        updateField('errandKilometers', Math.max(0, Number(e.target.value) || 0))
+                        updateField('errandMiles', Math.max(0, Number(e.target.value) || 0))
                       }
                       className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#FAF9F6] border border-[#121212]/20 rounded-sm text-[#121212] tabular-nums focus:outline-none focus:border-[#C5A059]"
                     />
@@ -861,7 +895,7 @@ export function QuoteBookingSection({
                       {
                         id: 'in-home-meet-greet' as ConsultationPreference,
                         title: 'In-Home Meet & Greet',
-                        desc: 'Free Pretoria East home visit + mandatory pet introduction',
+                        desc: 'Free North London home visit + pet introduction',
                         icon: Handshake,
                       },
                       {
@@ -955,23 +989,24 @@ export function QuoteBookingSection({
                     htmlFor="residence-suburb"
                     className="block text-xs font-semibold tracking-wide text-[#121212]/80 mb-1.5"
                   >
-                    Pretoria East Suburb *
+                    Suburb or postcode *
                   </label>
-                  <select
+                  <input
                     id="residence-suburb"
+                    list="london-service-areas"
                     value={contact.suburbOrResidence}
                     onChange={(e) =>
                       setContact({ ...contact, suburbOrResidence: e.target.value })
                     }
+                    placeholder="Finchley (N3 2JH base)"
                     className="w-full min-h-[44px] px-3 py-2.5 text-sm bg-[#FAF9F6] border border-[#121212]/20 rounded-sm text-[#121212] focus:outline-none focus:border-[#C5A059]"
-                  >
-                    {PRETORIA_SUBURBS.map((suburb) => (
-                      <option key={suburb} value={suburb}>
-                        {suburb}
-                      </option>
+                  />
+                  <datalist id="london-service-areas">
+                    {LONDON_SUBURBS.map((suburb) => (
+                      <option key={suburb} value={suburb} />
                     ))}
-                    <option value="Other Pretoria Residence">Other Pretoria Residence</option>
-                  </select>
+                    <option value={EXTENDED_RADIUS_LABEL} />
+                  </datalist>
                 </div>
 
                 <div>
@@ -985,7 +1020,7 @@ export function QuoteBookingSection({
                     id="owner-whatsapp"
                     type="tel"
                     required
-                    placeholder="+27 82 000 0000"
+                    placeholder="+44 7906 281261"
                     value={contact.whatsappPhone}
                     aria-invalid={Boolean(formErrors.whatsapp)}
                     aria-describedby={
@@ -1014,7 +1049,7 @@ export function QuoteBookingSection({
                     id="owner-email"
                     type="email"
                     required
-                    placeholder="name@domain.co.za"
+                    placeholder="name@example.co.uk"
                     value={contact.email}
                     aria-invalid={Boolean(formErrors.email)}
                     aria-describedby={formErrors.email ? 'consultation-error-summary' : undefined}
@@ -1048,7 +1083,7 @@ export function QuoteBookingSection({
                   </span>
                 </div>
                 <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#FAF9F6]">
-                  Itemized ZAR Quote
+                  Itemised GBP Quote
                 </h3>
                 <p className="text-xs text-[#FAF9F6]/65 mt-1">
                   {quoteInput.checkInDate} → {quoteInput.checkOutDate} · {breakdown.totalDays}{' '}
@@ -1058,7 +1093,7 @@ export function QuoteBookingSection({
               </div>
               <div className="text-right font-mono text-[11px] text-[#FAF9F6]/60 tabular-nums shrink-0">
                 <div>Issued {proFormaDate}</div>
-                <div>Pretoria East</div>
+                <div>N3 / North London</div>
               </div>
             </div>
 
@@ -1080,11 +1115,11 @@ export function QuoteBookingSection({
                 <div>
                   <dt className="text-[#FAF9F6]">{breakdown.baseTierLabel}</dt>
                   <dd className="text-xs text-[#FAF9F6]/60">
-                    {breakdown.totalDays} days × {formatZar(breakdown.dailyRateZar)} / day
+                    {breakdown.totalDays} days × {formatGbp(breakdown.dailyRateGbp)} / day
                   </dd>
                 </div>
                 <dd className="font-medium text-[#FAF9F6]">
-                  {formatZar(breakdown.baseCareSubtotal)}
+                  {formatGbp(breakdown.baseCareSubtotal)}
                 </dd>
               </div>
 
@@ -1093,11 +1128,11 @@ export function QuoteBookingSection({
                   <div>
                     <dt className="text-[#FAF9F6]">Airport Drop-off / Pick-up</dt>
                     <dd className="text-xs text-[#FAF9F6]/60">
-                      {quoteInput.airportTrips} trip(s) × {formatZarRate(PRICING_RATES.airportTransferTripZar)}
+                      {quoteInput.airportTrips} trip(s) × {formatGbpRate(PRICING_RATES.airportTransferTripGbp)}
                     </dd>
                   </div>
                   <dd className="font-medium text-[#FAF9F6]">
-                    {formatZar(breakdown.airportTransferSubtotal)}
+                    {formatGbp(breakdown.airportTransferSubtotal)}
                   </dd>
                 </div>
               )}
@@ -1111,7 +1146,7 @@ export function QuoteBookingSection({
                     </dd>
                   </div>
                   <dd className="font-medium text-[#FAF9F6]">
-                    {formatZar(breakdown.welcomeResetSubtotal)}
+                    {formatGbp(breakdown.welcomeResetSubtotal)}
                   </dd>
                 </div>
               )}
@@ -1127,7 +1162,7 @@ export function QuoteBookingSection({
                     </dd>
                   </div>
                   <dd className="font-medium text-[#FAF9F6]">
-                    {formatZar(breakdown.preArrivalMaintenanceSubtotal)}
+                    {formatGbp(breakdown.preArrivalMaintenanceSubtotal)}
                   </dd>
                 </div>
               )}
@@ -1137,11 +1172,11 @@ export function QuoteBookingSection({
                   <div>
                     <dt className="text-[#FAF9F6]">Trusted Chauffeur &amp; Errands</dt>
                     <dd className="text-xs text-[#FAF9F6]/60">
-                      {quoteInput.errandHours} hr @ {formatZarRate(PRICING_RATES.conciergeDrivingHourlyZar)} + {quoteInput.errandKilometers} km @ {formatZarRate(PRICING_RATES.conciergeDrivingPerKmZar)}
+                      {quoteInput.errandHours} hr @ {formatGbpRate(PRICING_RATES.conciergeDrivingHourlyGbp)} + {quoteInput.errandMiles} miles @ {formatGbpRate(PRICING_RATES.conciergeDrivingPerMileGbp)}
                     </dd>
                   </div>
                   <dd className="font-medium text-[#FAF9F6]">
-                    {formatZar(breakdown.conciergeDrivingSubtotal)}
+                    {formatGbp(breakdown.conciergeDrivingSubtotal)}
                   </dd>
                 </div>
               )}
@@ -1151,12 +1186,12 @@ export function QuoteBookingSection({
                   <div>
                     <dt className="text-[#FAF9F6]">Curated Day Trips &amp; Outings</dt>
                     <dd className="text-xs text-[#FAF9F6]/60">
-                      {quoteInput.selectedDayTrips.length} × {formatZarRate(PRICING_RATES.dayTripPerTrip)} ·{' '}
+                      {quoteInput.selectedDayTrips.length} × {formatGbpRate(PRICING_RATES.dayTripPerTripGbp)} ·{' '}
                       {quoteInput.selectedDayTrips.join(', ')}
                     </dd>
                   </div>
                   <dd className="font-medium text-[#FAF9F6] whitespace-nowrap">
-                    {formatZar(breakdown.dayTripSubtotal)}
+                    {formatGbp(breakdown.dayTripSubtotal)}
                   </dd>
                 </div>
               )}
@@ -1175,7 +1210,7 @@ export function QuoteBookingSection({
 
               <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[#FAF9F6]/85">
                 <dt>Subtotal (Before Festive Surcharge)</dt>
-                <dd className="font-medium">{formatZar(breakdown.subtotalBeforePeak)}</dd>
+                <dd className="font-medium">{formatGbp(breakdown.subtotalBeforePeak)}</dd>
               </div>
 
               {breakdown.peakSurchargeSubtotal > 0 && (
@@ -1190,7 +1225,7 @@ export function QuoteBookingSection({
                     </dd>
                   </div>
                   <dd className="print-gold-accent font-semibold text-[#C5A059]">
-                    +{formatZar(breakdown.peakSurchargeSubtotal)}
+                    +{formatGbp(breakdown.peakSurchargeSubtotal)}
                   </dd>
                 </div>
               )}
@@ -1198,26 +1233,34 @@ export function QuoteBookingSection({
 
             {/* Estimated Total & Vetting Policy Note */}
             <div className="pt-5 border-t border-white/15 space-y-2.5 tabular-nums">
-              <div className="flex items-baseline justify-between">
-                <span className="text-sm font-medium text-[#FAF9F6]/80">
-                  Estimated Total
-                </span>
-                <span className="font-display text-3xl sm:text-4xl font-semibold text-[#FAF9F6]">
-                  {formatZar(breakdown.estimatedTotal)}
-                </span>
-              </div>
+              {breakdown.requiresManualTravelReview ? (
+                <div className="p-3 bg-white/5 border border-[#C5A059]/40 rounded-sm text-xs text-[#FAF9F6]/80">
+                  <strong className="text-[#C5A059]">Final quote after manual review.</strong>{' '}
+                  Service figures above are indicative only and exclude any extended-radius travel
+                  surcharge.
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-sm font-medium text-[#FAF9F6]/80">Estimated Total</span>
+                    <span className="font-display text-3xl sm:text-4xl font-semibold text-[#FAF9F6]">
+                      {formatGbp(breakdown.estimatedTotal)}
+                    </span>
+                  </div>
 
-              <div className="flex items-center justify-between text-xs sm:text-sm pt-2 border-t border-white/10">
-                <span className="print-gold-accent text-[#C5A059]">
-                  Indicative 50% Deposit (After Vetting)
-                </span>
-                <span className="print-gold-accent font-semibold text-[#C5A059]">
-                  {formatZar(breakdown.indicativeDepositAmount)}
-                </span>
-              </div>
+                  <div className="flex items-center justify-between text-xs sm:text-sm pt-2 border-t border-white/10">
+                    <span className="print-gold-accent text-[#C5A059]">
+                      Indicative 50% Deposit (After Vetting)
+                    </span>
+                    <span className="print-gold-accent font-semibold text-[#C5A059]">
+                      {formatGbp(breakdown.indicativeDepositAmount)}
+                    </span>
+                  </div>
+                </>
+              )}
 
               <p className="text-[11px] text-[#FAF9F6]/65 leading-relaxed pt-1">
-                Free Vetting Policy: R0 due today. All new reservations include a free online or
+                No payment is due today. All new reservations include a free online or
                 in-home meet-and-greet with a mandatory pet introduction before any deposit is
                 invoiced.
               </p>

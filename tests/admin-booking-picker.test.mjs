@@ -7,22 +7,22 @@ import worker from '../src/worker.ts';
 
 test('only signed-in admins can list and open client bookings; private links still work', async () => {
   const db = new DatabaseSync(':memory:');
-  for (const migration of ['0001_init.sql', '0002_booking_stays.sql']) {
+  for (const migration of ['0001_init.sql', '0002_booking_stays.sql', '0003_gbp_amounts.sql', '0004_uk_lon_onboarding.sql']) {
     db.exec(readFileSync(new URL(`../migrations/${migration}`, import.meta.url), 'utf8'));
   }
   const portalToken = randomBytes(32).toString('base64url');
   const hash = createHash('sha256').update(portalToken).digest('hex');
   db.exec(`
     INSERT INTO clients (id, full_name, whatsapp_number, email) VALUES
-      ('b', 'Demo Client B', '27000000002', 'demo@example.invalid'),
-      ('a', 'Demo Client A', '27000000001', 'other@example.invalid');
+      ('b', 'Demo Client B', '447000000002', 'demo@example.invalid'),
+      ('a', 'Demo Client A', '447000000001', 'other@example.invalid');
   `);
   const insertStay = db.prepare(`
     INSERT INTO stays (id, quote_ref, client_id, service_tier, start_date, end_date,
-                       subtotal_zar, total_zar, deposit_zar, portal_token_hash)
+                       subtotal_gbp, total_gbp, deposit_gbp, portal_token_hash)
     VALUES (?, ?, ?, 'care_checkin', '2026-12-19', '2026-12-21', 910, 910, 455, ?)
   `);
-  insertStay.run('b1', 'PE-2026-8102', 'b', randomBytes(32).toString('hex'));
+  insertStay.run('b1', 'HCL-2026-8102', 'b', randomBytes(32).toString('hex'));
   insertStay.run('a1', 'PE-2026-8101', 'a', hash);
 
   let prepared = 0;

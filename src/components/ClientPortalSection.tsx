@@ -9,7 +9,7 @@ import {
   ResidenceOnboardingDossier,
   ResidencePortalData,
 } from '../types/concierge';
-import { fetchClientPortalSession, formatZar } from '../services/conciergeApi';
+import { fetchClientPortalSession, formatGbp } from '../services/conciergeApi';
 import {
   type AdminBookingOption,
   TeamAdminSession,
@@ -243,7 +243,7 @@ export function ClientPortalSection({
             className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#C5A059] hover:text-[#D4B26E] cursor-pointer py-1.5 mb-8"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Back to Pretoria East Overview</span>
+            <span>Back to Holiday Concierge London</span>
           </button>
 
           <div className="bg-[#1A1A1A] border border-white/10 rounded-sm p-6 sm:p-8 space-y-8">
@@ -283,7 +283,7 @@ export function ClientPortalSection({
                   required
                   value={referenceCode}
                   onChange={(event) => setReferenceCode(event.target.value)}
-                  placeholder="PE-2026-4821"
+                  placeholder="HCL-2026-4821"
                   autoComplete="off"
                   className="w-full min-h-[44px] px-3 py-2 bg-[#121212] border border-white/20 rounded-sm text-sm focus:outline-none focus:border-[#C5A059]"
                 />
@@ -397,7 +397,7 @@ export function ClientPortalSection({
             className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#C5A059] hover:text-[#D4B26E] transition-colors cursor-pointer py-1.5"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Back to Pretoria East Overview</span>
+            <span>Back to Holiday Concierge London</span>
           </button>
           {teamSession && (
             <div className="inline-flex items-center gap-3">
@@ -474,7 +474,7 @@ export function ClientPortalSection({
             <p>
               Booking <span className="font-mono">{booking.referenceCode}</span>
               {' · '}
-              {formatZar(booking.totalZar)}
+              {formatGbp(booking.totalGbp)}
             </p>
             {activeTab === 'live-stay' ? (
               <label className="flex flex-wrap items-center gap-2">
@@ -514,6 +514,7 @@ export function ClientPortalSection({
             isGroupedStay={Boolean(booking)}
             datesLabel={session.datesLabel}
             stayStatus={session.status}
+            requiresManualTravelReview={session.requiresManualTravelReview}
             dossier={dossier}
             updates={session.updates}
             billing={session.billing}

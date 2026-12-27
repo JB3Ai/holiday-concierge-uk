@@ -1,22 +1,25 @@
 import { useState } from 'react';
-import { ArrowRight, Heart, MapPin, ShieldCheck, Users } from 'lucide-react';
-import { PRETORIA_EAST_COVERAGE } from '../data/services';
-import { ResilientImage } from './ResilientImage';
+import { ArrowRight, MapPin, ShieldCheck } from 'lucide-react';
+import {
+  BUSINESS_CONTACT,
+  EXTENDED_RADIUS_LABEL,
+  LONDON_SERVICE_AREAS,
+} from '../data/services';
 
 interface WhoWeAreSectionProps {
   onSelectSuburbForQuote: (suburbName: string) => void;
 }
 
-const OUTSIDE_BOUNDARY_KEY = 'Just Outside Boundary (Custom Travel Rate)';
+const OUTSIDE_BOUNDARY_KEY = EXTENDED_RADIUS_LABEL;
 
 export function WhoWeAreSection({ onSelectSuburbForQuote }: WhoWeAreSectionProps) {
-  const [selectedArea, setSelectedArea] = useState<string>(PRETORIA_EAST_COVERAGE[0].name);
+  const [selectedArea, setSelectedArea] = useState<string>(LONDON_SERVICE_AREAS[0].name);
 
   const isOutsideBoundary = selectedArea === OUTSIDE_BOUNDARY_KEY;
   const activeSuburb = isOutsideBoundary
     ? null
-    : PRETORIA_EAST_COVERAGE.find((s) => s.name === selectedArea) ||
-      PRETORIA_EAST_COVERAGE[0];
+    : LONDON_SERVICE_AREAS.find((area) => area.name === selectedArea) ||
+      LONDON_SERVICE_AREAS[0];
 
   return (
     <section
@@ -27,7 +30,7 @@ export function WhoWeAreSection({ onSelectSuburbForQuote }: WhoWeAreSectionProps
         {/* Section Heading */}
         <div className="max-w-3xl mb-12">
           <p className="text-xs sm:text-sm font-medium tracking-[0.14em] uppercase text-[#C5A059] mb-3">
-            Who We Are &amp; Pretoria East Coverage
+            Your Local Concierge &amp; Service Area
           </p>
           <h2
             className="font-display font-medium text-[#FAF9F6] leading-[1.12] tracking-tight mb-4"
@@ -36,51 +39,47 @@ export function WhoWeAreSection({ onSelectSuburbForQuote }: WhoWeAreSectionProps
               textWrap: 'balance',
             }}
           >
-            A Local Pretoria East Dad-and-Daughters Team You Can Trust in Your Home
+            Personal home and pet care, led by Samantha Blackburn
           </h2>
           <p className="text-sm sm:text-base text-[#FAF9F6]/75 leading-relaxed">
-            Whether you are traveling abroad or simply at home wanting to reclaim your December
-            weekends from chores, errands, and driving, our family works together to care for your
-            residence, animals, and peace of mind.
+            Holiday Concierge London by Manor Guardians is based in Finchley and supports homes,
+            pets and households across North and North-West London. Every booking starts with a
+            conversation about your routines, property and pets.
           </p>
         </div>
 
         {/* Two-Column Feature: Meet the Team (Left) + Satellite Coverage Map (Right) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* 1. Team Photo Card + Personal Bio */}
+          {/* 1. Lead Concierge */}
           <article className="lg:col-span-6 bg-[#1A1A1A] border border-[#C5A059]/45 rounded-sm p-3 sm:p-4 flex flex-col">
-            <div className="border border-[#C5A059]/40 rounded-sm overflow-hidden bg-[#121212]">
-              <div className="aspect-[4/3] w-full overflow-hidden">
-                <ResilientImage
-                  src="/images/team-family.jpg"
-                  alt="Pretoria East Home & Pet Concierge dad and two daughters smiling outdoors"
-                  fallbackTitle="Pretoria East Dad-and-Daughters Team"
-                  className="w-full h-full object-cover object-[50%_20%]"
-                />
-              </div>
+            <div className="min-h-48 border border-[#C5A059]/40 rounded-sm bg-[#121212] p-6 sm:p-8 flex flex-col justify-end">
+              <span className="text-xs uppercase tracking-[0.14em] text-[#C5A059]">
+                Holiday Concierge London
+              </span>
+              <p className="font-display text-3xl sm:text-4xl mt-2">
+                {BUSINESS_CONTACT.name}
+              </p>
+              <p className="text-sm text-[#FAF9F6]/65 mt-1">Lead Concierge · Finchley, N3</p>
             </div>
 
             <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between gap-5">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-medium tracking-[0.14em] uppercase text-[#C5A059]">
-                    Meet the Family
+                    Personal, considered support
                   </span>
                   <span className="text-xs text-[#FAF9F6]/60">
-                    Pretoria East Based · Dad &amp; Daughters
+                    Based in North London
                   </span>
                 </div>
 
                 <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#FAF9F6]">
-                  Hands-On Property Care &amp; Genuine Pet Affection
+                  One trusted point of contact for your home and pets
                 </h3>
 
                 <p className="text-sm text-[#FAF9F6]/85 leading-relaxed">
-                  We are a local Pretoria East dad-and-daughters team who believe your home and pets
-                  deserve real warmth, not a rotating roster of strangers. While I personally handle
-                  property oversight, home maintenance, security protocols, and safe private
-                  transport, the girls bring endless energy, affection, and supervised playtime for
-                  your pets.
+                  Samantha coordinates each booking personally, from the first consultation to
+                  agreed home checks, pet routines and practical help while you are away or at home.
                 </p>
 
                 <div className="pt-3 space-y-2.5 text-xs sm:text-sm text-[#FAF9F6]/80 border-t border-white/10">
@@ -90,31 +89,11 @@ export function WhoWeAreSection({ onSelectSuburbForQuote }: WhoWeAreSectionProps
                       aria-hidden="true"
                     />
                     <span>
-                      <strong className="text-[#FAF9F6]">Dad’s Oversight:</strong> Residence
-                      security checks, pool &amp; handyman maintenance, municipal bin days, and
-                      trusted private chauffeur drives.
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Heart
-                      className="w-4 h-4 text-[#C5A059] mt-0.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      <strong className="text-[#FAF9F6]">Daughters’ Pet Care:</strong> Dedicated
-                      supervised garden playtime, gentle companionship, and attentive daily feeding
-                      routines.
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Users
-                      className="w-4 h-4 text-[#C5A059] mt-0.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      <strong className="text-[#FAF9F6]">Family &amp; Kids’ Outings:</strong>{' '}
-                      Depending on your children’s ages, the girls can even join for fun kids’
-                      outings or supervised home entertainment when needed.
+                      <strong className="text-[#FAF9F6]">Direct contact:</strong>{' '}
+                      <a className="underline underline-offset-2" href={`mailto:${BUSINESS_CONTACT.email}`}>
+                        {BUSINESS_CONTACT.email}
+                      </a>{' '}
+                      · {BUSINESS_CONTACT.phone}
                     </span>
                   </div>
                 </div>
@@ -122,45 +101,43 @@ export function WhoWeAreSection({ onSelectSuburbForQuote }: WhoWeAreSectionProps
             </div>
           </article>
 
-          {/* 2. Pretoria East Satellite Coverage Map + Interactive Suburb Filter */}
+          {/* 2. North London service area */}
           <div className="lg:col-span-6 bg-[#1A1A1A] border border-white/10 rounded-sm p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <span className="text-xs font-medium tracking-[0.14em] uppercase text-[#C5A059]">
-                  Active Red-Bordered Service Zone
+                  North &amp; North-West London
                 </span>
                 <span className="font-mono text-xs text-[#FAF9F6]/70">
                   {activeSuburb ? activeSuburb.responseEta : 'Custom Travel Rate'}
                 </span>
               </div>
               <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#FAF9F6] mb-2">
-                Pretoria East Coverage Map
+                N3 / Finchley is the default booking zone
               </h3>
               <p className="text-xs sm:text-sm text-[#FAF9F6]/70">
-                Our core zero-surcharge service boundary covers the red-outlined Pretoria East
-                zone below. Select your suburb to inspect coverage or pre-fill your quote.
+                The core service area includes Finchley, Hampstead, Highgate, Muswell Hill, Crouch
+                End, Golders Green and Barnet. Select an area to pre-fill your enquiry.
               </p>
             </div>
 
-            {/* Attached Satellite Coverage Map */}
-            <div className="border border-[#C5A059]/35 rounded-sm overflow-hidden bg-[#121212]">
-              <div className="aspect-[16/10] w-full overflow-hidden">
-                <ResilientImage
-                  src="/images/pretoria-east-coverage-map.jpg"
-                  alt="Satellite map showing Pretoria East red-bordered service boundary across Waterkloof, Menlo Park, Lynnwood, Faerie Glen, Garsfontein, Silver Lakes, Moreleta Park, Mooikloof, Erasmuskloof, and Monument Park"
-                  fallbackTitle="Pretoria East Coverage Boundary Map"
-                  className="w-full h-full object-cover object-center"
-                />
-              </div>
+            <div className="border border-[#C5A059]/35 rounded-sm bg-[#121212] p-5 sm:p-6">
+              <p className="text-xs uppercase tracking-[0.14em] text-[#C5A059]">Local base</p>
+              <p className="font-display text-2xl text-[#FAF9F6] mt-1">
+                {BUSINESS_CONTACT.baseAddress}
+              </p>
+              <p className="text-xs text-[#FAF9F6]/60 mt-2">
+                Standard service area · North and North-West London
+              </p>
             </div>
 
             {/* Interactive Suburb Filter Buttons */}
             <div>
               <p className="text-xs font-semibold tracking-wider uppercase text-[#FAF9F6]/75 mb-2.5">
-                Suburbs Inside Our Boundary
+                Core service areas
               </p>
               <div className="flex flex-wrap gap-2">
-                {PRETORIA_EAST_COVERAGE.map((suburb) => {
+                {LONDON_SERVICE_AREAS.map((suburb) => {
                   const isActive = selectedArea === suburb.name;
                   return (
                     <button
@@ -188,7 +165,7 @@ export function WhoWeAreSection({ onSelectSuburbForQuote }: WhoWeAreSectionProps
                       : 'bg-[#121212] text-[#FAF9F6]/70 border-white/15 hover:border-[#C5A059]'
                   }`}
                 >
-                  <span>Outside Boundary?</span>
+                  <span>{EXTENDED_RADIUS_LABEL}</span>
                 </button>
               </div>
             </div>
@@ -212,12 +189,12 @@ export function WhoWeAreSection({ onSelectSuburbForQuote }: WhoWeAreSectionProps
                   ) : (
                     <>
                       <p className="text-sm font-semibold text-[#FAF9F6]">
-                        Outside the Red Boundary ·{' '}
-                        <span className="text-[#C5A059] font-normal">Custom Travel Rate</span>
+                        Extended Radius ·{' '}
+                        <span className="text-[#C5A059] font-normal">Manual travel-surcharge review</span>
                       </p>
                       <p className="text-xs text-[#FAF9F6]/70 mt-1">
-                        Live in Irene, Woodhill, Rietvalleirand, or nearby? Inquire via your free
-                        consultation for a tailored travel allowance.
+                        For locations up to 50 miles away, request a consultation. We will review
+                        travel and confirm any surcharge before providing a final quote.
                       </p>
                     </>
                   )}
@@ -229,15 +206,15 @@ export function WhoWeAreSection({ onSelectSuburbForQuote }: WhoWeAreSectionProps
                   className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] bg-[#C5A059] hover:bg-[#D4B26E] text-[#121212] text-xs font-semibold rounded-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>
-                    {activeSuburb ? `Quote for ${activeSuburb.name}` : 'Inquire Custom Rate'}
+                    {activeSuburb ? `Enquire for ${activeSuburb.name}` : 'Request manual review'}
                   </span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
 
               <p className="text-[11px] text-[#FAF9F6]/55 pt-2 border-t border-white/10">
-                Properties located just outside the red boundary are warmly welcome; simply inquire
-                during your free consultation for custom travel rates.
+                Extended-radius requests are reviewed manually. The standard estimate does not
+                include a travel surcharge.
               </p>
             </div>
           </div>

@@ -18,7 +18,8 @@ import {
   PaystackInvoiceResponse,
   publishStayDailyUpdate,
 } from '../../services/apiPlaceholders';
-import { formatZar } from '../../services/conciergeApi';
+import { formatGbp } from '../../services/conciergeApi';
+import { APP_LOCALE, APP_TIME_ZONE } from '../../data/config';
 import {
   IncidentalExpenseItem,
   PortalDailyUpdate,
@@ -32,6 +33,7 @@ interface LiveStayUpdatesTabProps {
   isGroupedStay?: boolean;
   datesLabel: string;
   stayStatus?: string;
+  requiresManualTravelReview?: boolean;
   dossier: ResidenceOnboardingDossier;
   updates: PortalDailyUpdate[];
   billing: StayBillingLedger;
@@ -54,6 +56,7 @@ export function LiveStayUpdatesTab({
   isGroupedStay = false,
   datesLabel,
   stayStatus,
+  requiresManualTravelReview = false,
   dossier,
   updates,
   billing,
@@ -91,11 +94,11 @@ export function LiveStayUpdatesTab({
   );
   const [privateMediaUrls, setPrivateMediaUrls] = useState<Record<string, string>>({});
 
-  const incidentalsTotalZar = billing.incidentals.reduce(
-    (sum, item) => sum + item.amountZar,
+  const incidentalsTotalGbp = billing.incidentals.reduce(
+    (sum, item) => sum + item.amountGbp,
     0
   );
-  const finalInvoiceDueZar = billing.remainingStayBalanceZar + incidentalsTotalZar;
+  const finalInvoiceDueGbp = billing.remainingStayBalanceGbp + incidentalsTotalGbp;
   const isTeamView = roleMode === 'team' && Boolean(teamAccessToken);
 
   useEffect(
@@ -184,15 +187,18 @@ export function LiveStayUpdatesTab({
       const newUpdate: PortalDailyUpdate = {
         id: `upd-${Date.now()}`,
         slotTitle,
-        dateLabel: now.toLocaleDateString('en-ZA', {
+        dateLabel: now.toLocaleDateString(APP_LOCALE, {
           day: '2-digit',
           month: 'short',
           year: 'numeric',
+          timeZone: APP_TIME_ZONE,
         }),
-        timestampSast: `${now.toLocaleTimeString('en-ZA', {
+        timestampLocal: now.toLocaleTimeString(APP_LOCALE, {
           hour: '2-digit',
           minute: '2-digit',
-        })} SAST`,
+          timeZone: APP_TIME_ZONE,
+          timeZoneName: 'short',
+        }),
         guardianName,
         statuses: {
           dogsFedWalked,
@@ -235,14 +241,15 @@ export function LiveStayUpdatesTab({
     try {
       const item: IncidentalExpenseItem = {
         id: `inc-${Date.now()}`,
-        dateLabel: new Date().toLocaleDateString('en-ZA', {
+        dateLabel: new Date().toLocaleDateString(APP_LOCALE, {
           day: '2-digit',
           month: 'short',
           year: 'numeric',
+          timeZone: APP_TIME_ZONE,
         }),
         description: expenseDesc.trim(),
         loggedBy: guardianName.split(' (')[0],
-        amountZar: numericAmount,
+        amountGbp: numericAmount,
       };
       const saved = await logStayIncidentalExpense(
         referenceCode,
@@ -495,7 +502,7 @@ export function LiveStayUpdatesTab({
                   required
                   value={caretakerNotes}
                   onChange={(e) => setCaretakerNotes(e.target.value)}
-                  placeholder="Log dog appetite, playtime, municipal bins, pool clarity, or solar inverter charge…"
+                  placeholder="Log dog appetite, playtime, bin collection, garden checks or heating status…"
                   className="w-full px-3.5 py-2.5 text-sm bg-[#121212] border border-white/20 rounded-sm text-[#FAF9F6] focus:outline-none focus:border-[#C5A059]"
                 />
               </div>
@@ -534,7 +541,7 @@ export function LiveStayUpdatesTab({
                     <div className="flex items-center gap-2 font-mono tabular-nums">
                       <span>{entry.dateLabel}</span>
                       <span aria-hidden="true">·</span>
-                      <span>{entry.timestampSast}</span>
+                      <span>{entry.timestampLocal}</span>
                     </div>
                   </div>
 
@@ -623,7 +630,11 @@ export function LiveStayUpdatesTab({
               Stay Accounting
             </p>
             <h4 className="font-display text-2xl sm:text-3xl font-medium text-[#FAF9F6]">
-              {isGroupedStay ? 'Stay Charges & Incidentals' : 'Incidentals & Final Bill'}
+              {requiresManualTravelReview
+                ? 'Travel Review Pending'
+                : isGroupedStay
+                  ? 'Stay Charges & Incidentals'
+                  : 'Incidentals & Final Bill'}
             </h4>
             <p className="text-xs text-[#FAF9F6]/65 mt-1">
               {isGroupedStay
@@ -633,37 +644,48 @@ export function LiveStayUpdatesTab({
           </div>
 
           <div className="overflow-x-auto">
+            {requiresManualTravelReview && (
+              <p className="mb-4 p-3 bg-[#121212] border border-[#C5A059]/50 rounded-sm text-xs text-[#FAF9F6]/80">
+                <strong className="text-[#C5A059]">Final GBP quote pending manual travel review.</strong>{' '}
+                The service subtotal below excludes any extended-radius surcharge. Do not invoice
+                until the final travel costs have been confirmed.
+              </p>
+            )}
             <table className="w-full text-left text-xs sm:text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-white/15 text-[#FAF9F6]/60 text-xs">
                   <th className="py-2.5 pr-3 font-medium">Ledger Item</th>
-                  <th className="py-2.5 text-right font-medium">ZAR</th>
+                  <th className="py-2.5 text-right font-medium">GBP (£)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10">
                 <tr>
                   <td className="py-3 pr-3">
-                    <div className="text-[#FAF9F6]">Total Confirmed Care Tariff</div>
+                    <div className="text-[#FAF9F6]">
+                      {requiresManualTravelReview
+                        ? 'Indicative Service Subtotal (Travel Excluded)'
+                        : 'Total Confirmed Care Tariff'}
+                    </div>
                     {!isGroupedStay && (
                       <div className="text-[11px] text-[#FAF9F6]/55">Ref {billing.referenceCode}</div>
                     )}
                   </td>
                   <td className="py-3 text-right text-[#FAF9F6]">
-                    {formatZar(billing.totalBookingQuotedZar)}
+                    {formatGbp(billing.totalBookingQuotedGbp)}
                   </td>
                 </tr>
 
-                <tr>
+                {!requiresManualTravelReview && <tr>
                   <td className="py-3 pr-3">
                     <div className="text-[#C5A059]">Deposit Paid</div>
                     <div className="text-[11px] text-[#FAF9F6]/55">Settled after vetting</div>
                   </td>
                   <td className="py-3 text-right text-[#C5A059]">
-                    − {formatZar(billing.initialDepositPaidZar)}
+                    − {formatGbp(billing.initialDepositPaidGbp)}
                   </td>
-                </tr>
+                </tr>}
 
-                <tr>
+                {!requiresManualTravelReview && <tr>
                   <td className="py-3 pr-3">
                     <div className="text-[#FAF9F6]">Remaining Stay Balance</div>
                     {!isGroupedStay && (
@@ -671,9 +693,9 @@ export function LiveStayUpdatesTab({
                     )}
                   </td>
                   <td className="py-3 text-right font-medium text-[#FAF9F6]">
-                    {formatZar(billing.remainingStayBalanceZar)}
+                    {formatGbp(billing.remainingStayBalanceGbp)}
                   </td>
-                </tr>
+                </tr>}
 
                 {billing.incidentals.map((exp) => (
                   <tr key={exp.id}>
@@ -693,7 +715,7 @@ export function LiveStayUpdatesTab({
                       )}
                     </td>
                     <td className="py-3 text-right text-[#FAF9F6]">
-                      +{formatZar(exp.amountZar)}
+                      +{formatGbp(exp.amountGbp)}
                     </td>
                   </tr>
                 ))}
@@ -703,14 +725,18 @@ export function LiveStayUpdatesTab({
                 <tr className="border-t border-white/25">
                   <td className="pt-4 pr-3">
                     <span className="font-semibold text-[#FAF9F6]">
-                      Total Final Invoice Due
+                      {requiresManualTravelReview
+                        ? 'Final amount pending review'
+                        : 'Total Final Invoice Due'}
                     </span>
-                    <span className="block text-[11px] text-[#FAF9F6]/55">
-                      50% Balance + {formatZar(incidentalsTotalZar)} Incidentals
-                    </span>
+                    {!requiresManualTravelReview && (
+                      <span className="block text-[11px] text-[#FAF9F6]/55">
+                        50% Balance + {formatGbp(incidentalsTotalGbp)} Incidentals
+                      </span>
+                    )}
                   </td>
                   <td className="pt-4 text-right font-display text-2xl sm:text-3xl font-semibold text-[#C5A059]">
-                    {formatZar(finalInvoiceDueZar)}
+                    {requiresManualTravelReview ? 'To be confirmed' : formatGbp(finalInvoiceDueGbp)}
                   </td>
                 </tr>
               </tfoot>
@@ -730,7 +756,7 @@ export function LiveStayUpdatesTab({
                   type="text"
                   value={expenseDesc}
                   onChange={(e) => setExpenseDesc(e.target.value)}
-                  placeholder="e.g. Woolworths Milk & Flowers"
+                  placeholder="e.g. Milk, bread & seasonal flowers"
                   className="sm:col-span-2 min-h-[40px] px-3 py-2 text-xs bg-[#1A1A1A] border border-white/15 rounded-sm text-[#FAF9F6] focus:outline-none focus:border-[#C5A059]"
                 />
                 <input
@@ -739,7 +765,7 @@ export function LiveStayUpdatesTab({
                   step="1"
                   value={expenseAmount}
                   onChange={(e) => setExpenseAmount(e.target.value)}
-                  placeholder="ZAR (e.g. 245)"
+                  placeholder="GBP (e.g. 12.50)"
                   className="min-h-[40px] px-3 py-2 text-xs bg-[#1A1A1A] border border-white/15 rounded-sm text-[#FAF9F6] tabular-nums focus:outline-none focus:border-[#C5A059]"
                 />
               </div>
@@ -773,7 +799,7 @@ export function LiveStayUpdatesTab({
           )}
 
           <div className="pt-2 space-y-3">
-            {isTeamView && stayStatus === 'vetting_approved' && (
+            {isTeamView && stayStatus === 'vetting_approved' && !requiresManualTravelReview && (
               <button
                 type="button"
                 onClick={handleCreateDepositInvoice}
@@ -788,10 +814,10 @@ export function LiveStayUpdatesTab({
                 </span>
               </button>
             )}
-            {depositInvoice && (
+            {depositInvoice && !requiresManualTravelReview && (
               <div className="p-4 bg-[#121212] border border-[#C5A059]/50 rounded-sm space-y-2 text-xs">
                 <p className="font-mono text-[11px] text-[#FAF9F6]/65">
-                  Deposit request: {depositInvoice.requestCode} · {formatZar(depositInvoice.amountZar)} ZAR
+                  Deposit request: {depositInvoice.requestCode} · {formatGbp(depositInvoice.amountGbp)} GBP
                 </p>
                 <p className="text-[11px] text-[#FAF9F6]/65">
                   {depositInvoice.emailSent
@@ -800,7 +826,7 @@ export function LiveStayUpdatesTab({
                 </p>
               </div>
             )}
-            {roleMode === 'team' && teamAccessToken && (
+            {roleMode === 'team' && teamAccessToken && !requiresManualTravelReview && (
               <button
                 type="button"
                 onClick={handleSettleFinalInvoice}
@@ -811,19 +837,19 @@ export function LiveStayUpdatesTab({
                 <span>
                   {isSettlingInvoice
                     ? 'Preparing Paystack Settlement…'
-                    : `Create Final Invoice (${formatZar(finalInvoiceDueZar)})`}
+                    : `Create Final Invoice (${formatGbp(finalInvoiceDueGbp)})`}
                 </span>
               </button>
             )}
 
-            {finalSettlement && (
+            {finalSettlement && !requiresManualTravelReview && (
               <div className="p-4 bg-[#121212] border border-[#C5A059]/50 rounded-sm space-y-2 text-xs">
                 <div className="flex items-center gap-2 font-semibold text-[#FAF9F6]">
                   <CheckCircle2 className="w-4 h-4 text-[#C5A059]" aria-hidden="true" />
                   <span>Paystack Settlement Invoice Created</span>
                 </div>
                 <p className="font-mono text-[11px] text-[#FAF9F6]/65">
-                  Request: {finalSettlement.requestCode} · {formatZar(finalSettlement.amountZar)} ZAR
+                  Request: {finalSettlement.requestCode} · {formatGbp(finalSettlement.amountGbp)} GBP
                 </p>
                 <p className="text-[11px] text-[#FAF9F6]/65">
                   {finalSettlement.emailSent

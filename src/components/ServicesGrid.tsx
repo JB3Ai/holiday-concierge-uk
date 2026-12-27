@@ -50,7 +50,7 @@ export function ServicesGrid({ onSelectServiceAction }: ServicesGridProps) {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-[#121212]/10">
           <div className="max-w-2xl">
             <p className="text-xs sm:text-sm font-medium tracking-[0.14em] uppercase text-[#8A6A2B] mb-3">
-              Bespoke Services &amp; Transparent Tariff
+              UK-LON Household Services &amp; Starter Rates
             </p>
             <h2
               className="font-display font-medium text-[#121212] leading-[1.12] tracking-tight"
@@ -59,16 +59,16 @@ export function ServicesGrid({ onSelectServiceAction }: ServicesGridProps) {
                 textWrap: 'balance',
               }}
             >
-              Residence Care, Pet Companionship, Chauffeur Trips &amp; Vetted Home Staff
+              House Management, Relocation, Companionship &amp; Specialist Add-Ons
             </h2>
           </div>
           <p className="text-sm sm:text-base text-[#121212]/70 max-w-md leading-relaxed">
-            Available whether you are traveling or staying home to enjoy December without the
-            household errands, hosting prep, or driving load.
+            Household coordination, arrival handovers and non-medical companionship come first.
+            Pet care and chauffeur trips remain specialist modules.
           </p>
         </div>
 
-        {/* Top Marquee Pair: Core Residence & Pet Care + Welcome Home Refresh */}
+        {/* Top marquee: household management and relocation */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 mt-10">
           {featuredServices.map((service, idx) => {
             const Icon = getServiceIcon(service.id);

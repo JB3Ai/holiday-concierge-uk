@@ -10,11 +10,13 @@ import { QuoteBookingSection } from './components/QuoteBookingSection';
 import { ServicesGrid } from './components/ServicesGrid';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { WhoWeAreSection } from './components/WhoWeAreSection';
-import { PRETORIA_SUBURBS } from './data/services';
+import { AdminWorkspace } from './components/AdminWorkspace';
+import { EXTENDED_RADIUS_LABEL, LONDON_SUBURBS } from './data/services';
 import { BespokeService, QuoteInput } from './types/concierge';
 
 const DEFAULT_QUOTE_INPUT: QuoteInput = {
   stayContext: 'away-travel',
+  serviceAreaTier: 'core',
   baseTier: 'vip-24-7',
   checkInDate: '2026-12-20',
   checkOutDate: '2026-12-28',
@@ -24,7 +26,7 @@ const DEFAULT_QUOTE_INPUT: QuoteInput = {
   includeWelcomeReset: true,
   includePreArrivalMaintenance: false,
   errandHours: 0,
-  errandKilometers: 0,
+  errandMiles: 0,
   selectedDayTrips: [],
   requestedSpecialistServices: [],
   consultationPreference: 'in-home-meet-greet',
@@ -32,18 +34,29 @@ const DEFAULT_QUOTE_INPUT: QuoteInput = {
 };
 
 export default function App() {
-  const [activeView, setActiveView] = useState<'landing' | 'portal'>('landing');
+  const [activeView, setActiveView] = useState<'landing' | 'portal' | 'admin'>('landing');
+  const [adminSection, setAdminSection] = useState<'pricing' | 'templates'>('pricing');
   const [portalReferenceCode, setPortalReferenceCode] = useState('');
   const [portalAccessToken, setPortalAccessToken] = useState('');
   const [portalInitialTab, setPortalInitialTab] = useState<'onboarding' | 'live-stay'>(
     'live-stay'
   );
   const [quoteInput, setQuoteInput] = useState<QuoteInput>(DEFAULT_QUOTE_INPUT);
-  const [selectedSuburb, setSelectedSuburb] = useState<string>(PRETORIA_SUBURBS[0]);
+  const [selectedSuburb, setSelectedSuburb] = useState<string>(LONDON_SUBURBS[0]);
   const startDateInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    if (window.location.pathname === '/admin/pricing') {
+      setAdminSection('pricing');
+      setActiveView('admin');
+      return;
+    }
+    if (window.location.pathname === '/admin/templates') {
+      setAdminSection('templates');
+      setActiveView('admin');
+      return;
+    }
     const referenceCode = params.get('ref') || '';
     const token =
       params.get('token') ||
@@ -107,6 +120,10 @@ export default function App() {
 
   const handleSelectSuburbForQuote = (suburbName: string) => {
     setSelectedSuburb(suburbName);
+    setQuoteInput((prev) => ({
+      ...prev,
+      serviceAreaTier: suburbName === EXTENDED_RADIUS_LABEL ? 'extended-radius' : 'core',
+    }));
     handleCalculateQuoteAndConsult();
   };
 
@@ -129,7 +146,7 @@ export default function App() {
             ...prev,
             airportTrips: prev.airportTrips === 0 ? 2 : prev.airportTrips,
             errandHours: prev.errandHours === 0 ? 2 : prev.errandHours,
-            errandKilometers: prev.errandKilometers === 0 ? 35 : prev.errandKilometers,
+            errandMiles: prev.errandMiles === 0 ? 20 : prev.errandMiles,
           };
         case 'welcome-refresh':
           return {
@@ -172,6 +189,11 @@ export default function App() {
             initialReferenceCode={portalReferenceCode}
             initialPortalToken={portalAccessToken}
             onBackToOverview={handleBackToLanding}
+          />
+        ) : activeView === 'admin' ? (
+          <AdminWorkspace
+            section={adminSection}
+            onBack={handleBackToLanding}
           />
         ) : (
           <>

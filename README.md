@@ -1,6 +1,6 @@
-# Manor Guardians Concierge
+# Holiday Concierge London
 
-Manor Guardians Concierge is a website and private client portal for a home and pet care service in Pretoria East, South Africa. Visitors can explore services, estimate stay costs in South African rand, and request a consultation. The confirmation provides a booking reference and a private portal link.
+Holiday Concierge London by Manor Guardians is a website and private client portal for home and pet care across North and North-West London. Visitors can explore services, estimate stay costs in GBP, and request a consultation. Extended-radius bookings (up to 50 miles) require a manual travel-surcharge review before a final quote is confirmed.
 
 Clients can use the portal to submit onboarding details, view daily stay updates, and review incidental expenses. The team can sign in to post updates and record incidentals with receipts. The Worker integrates with Paystack for invoicing and payment updates.
 
@@ -18,10 +18,10 @@ Use Node.js 22 or newer and npm. From the project directory, install dependencie
 ```sh
 npm ci
 cp -n .dev.vars.example .dev.vars
-npx wrangler d1 migrations apply manor-guardians-db --local
+npx wrangler d1 migrations apply holiday-concierge-london-db --local
 ```
 
-Set your own `ADMIN_PASSWORD` and a random `JWT_SECRET` of at least 32 characters in `.dev.vars` to use the team login. To override the public WhatsApp contact number, set `VITE_WHATSAPP_BUSINESS_NUMBER` in `.env.local` using the international number with digits only. Both local configuration files are ignored by Git.
+Set your own `ADMIN_PASSWORD` and a random `JWT_SECRET` of at least 32 characters in `.dev.vars` to use the team login. To override the public WhatsApp contact number, set `VITE_WHATSAPP_BUSINESS_NUMBER` in `.env.local` using the international number with digits only. The default contact is Samantha Blackburn at `Jadesday@gmail.com`, `+44 7906 281261`. Both local configuration files are ignored by Git.
 
 Start the Worker and frontend in separate terminals.
 
@@ -39,7 +39,7 @@ Open [http://localhost:3000](http://localhost:3000). Vite forwards `/api` reques
 
 | Variable | Where to set it | Purpose |
 | --- | --- | --- |
-| `VITE_WHATSAPP_BUSINESS_NUMBER` | Vite environment | Public number used in WhatsApp contact links. The app has a default. |
+| `VITE_WHATSAPP_BUSINESS_NUMBER` | Vite environment | Public number used in WhatsApp contact links. Defaults to the London concierge number. |
 | `ADMIN_PASSWORD` | Worker secret | Team login password. |
 | `JWT_SECRET` | Worker secret | Signs team session tokens. Use at least 32 characters. |
 | `PAYSTACK_SECRET_KEY` | Worker secret | Enables Paystack invoicing and verifies payment webhooks. Use a Paystack test key for local development. |
@@ -61,12 +61,12 @@ Use `.dev.vars` for local Worker secrets and `npx wrangler secret put SECRET_NAM
 
 ## Deployment
 
-Authenticate Wrangler with `npx wrangler login`. Check that the D1 database and R2 bucket in [`wrangler.jsonc`](wrangler.jsonc) belong to the target Cloudflare account. For a new account, provision the resources there and update the database ID and resource names in that file.
+The Wrangler configuration uses separate London database and R2 names. Do not point this project at the original South African project's database or media bucket. Authenticate Wrangler with `npx wrangler login`, provision a new D1 database and R2 bucket in the target account, then add the returned D1 database ID to [`wrangler.jsonc`](wrangler.jsonc) if Wrangler cannot resolve the database name directly.
 
 Set the production Worker secrets for the features you use, then apply the remote D1 migrations and deploy.
 
 ```sh
-npx wrangler d1 migrations apply manor-guardians-db --remote
+npx wrangler d1 migrations apply holiday-concierge-london-db --remote
 npm run deploy
 ```
 
@@ -74,16 +74,16 @@ If you enable provider webhooks, configure Paystack to send events to `/api/webh
 
 ## Enter an approved check-in booking manually
 
-After applying the migrations to the target database, prepare a private JSON file outside the repository. Supply a unique reference for each stay and enter all amounts in cents. The dates are inclusive and use `YYYY-MM-DD`.
+After applying all migrations to the new UK database, prepare a private JSON file outside the repository. Supply a unique reference for each stay and enter all amounts in pence (GBP cents). The dates are inclusive and use `YYYY-MM-DD`.
 
 ```json
 {
-  "client": {"name": "Example Client", "address": "Example Residence", "whatsapp": "27000000000"},
+  "client": {"name": "Example Client", "address": "Example Residence", "whatsapp": "447000000000"},
   "serviceNotes": "Twice-daily check-ins, morning and evening",
   "pets": ["Dog"],
   "stays": [
     {
-      "reference": "PE-2027-9000",
+      "reference": "HCL-2027-9000",
       "start": "2027-01-20",
       "end": "2027-01-21",
       "subtotalCents": 200000,

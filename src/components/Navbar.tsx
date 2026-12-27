@@ -3,7 +3,7 @@ import { Lock, Menu, MessageCircle, X } from 'lucide-react';
 import { BRAND_NAME, WHATSAPP_BASE_URL } from '../data/services';
 
 interface NavbarProps {
-  activeView: 'landing' | 'portal';
+  activeView: 'landing' | 'portal' | 'admin';
   onNavigateSection: (sectionId: string) => void;
   onOpenClientPortal: () => void;
 }

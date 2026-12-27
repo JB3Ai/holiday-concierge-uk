@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "manor-guardians-concierge",
+  "name": "holiday-concierge-london",
   "main": "src/worker.ts",
   "compatibility_date": "2026-11-18",
   "build": {
@@ -15,15 +15,14 @@
   "d1_databases": [
     {
       "binding": "manor_guardians_db",
-      "database_name": "manor-guardians-db",
-      "database_id": "f28377b1-2eca-4da1-b07f-f2ba6557e6aa",
+      "database_name": "holiday-concierge-london-db",
       "migrations_dir": "migrations"
     }
   ],
   "r2_buckets": [
     {
       "binding": "manor_guardians_media",
-      "bucket_name": "manor-guardians-media"
+      "bucket_name": "holiday-concierge-london-media"
     }
   ]
 }

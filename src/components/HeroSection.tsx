@@ -15,10 +15,10 @@ export function HeroSection({ onCalculateQuote }: HeroSectionProps) {
       {/* Full-bleed Architectural Backdrop with Measured Scrim */}
       <div className="absolute inset-0">
         <ResilientImage
-          src="/images/hero_pretoria_estate_1794747601161.jpg"
-          alt="Luxury contemporary Pretoria East residence illuminated at twilight beside an infinity pool"
+          src="/images/london-north-terraces.jpg"
+          alt="A welcoming contemporary home illuminated at twilight"
           loading="eager"
-          fallbackTitle="Pretoria East Home & Pet Concierge"
+          fallbackTitle="Holiday Concierge London by Manor Guardians"
           className="w-full h-full object-cover object-center opacity-70"
         />
         <div
@@ -35,7 +35,7 @@ export function HeroSection({ onCalculateQuote }: HeroSectionProps) {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-14 sm:pt-24 sm:pb-20 lg:pt-32 lg:pb-24">
         <div className="max-w-3xl">
           <p className="text-xs sm:text-sm font-medium tracking-[0.14em] uppercase text-[#C5A059] mb-5">
-            Pretoria East · Residence Management, Pet Care &amp; Family Concierge
+            North &amp; North-West London · Households, Relocation &amp; Care
           </p>
 
           <h1
@@ -45,14 +45,14 @@ export function HeroSection({ onCalculateQuote }: HeroSectionProps) {
               textWrap: 'balance',
             }}
           >
-            Your Residence, Impeccably Cared For at Home or Away
+            Your Household, Calmly Managed at Home or Away
           </h1>
 
           <p className="text-base sm:text-lg text-[#FAF9F6]/85 leading-relaxed max-w-2xl mb-9">
-            Trusted local family support in Pretoria East. Travel with 24/7 live-in home and pet
-            guardianship plus daily WhatsApp photo updates, or stay home and let us handle December
-            chores, errands, chauffeur drives, and hosting prep. Every booking starts with a free
-            vetting consultation and pet introduction.
+            House Manager Lite, Relocation and non-medical companionship led by Samantha Blackburn
+            from Finchley. Coordinate utilities and contractors, settle into a new property, or
+            arrange reassuring companionship for loved ones. Pet care is available as a specialist
+            add-on. Start with a free consultation.
           </p>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
@@ -79,7 +79,7 @@ export function HeroSection({ onCalculateQuote }: HeroSectionProps) {
 
         {/* Unboxed Regional & Service Metadata Strip */}
         <div className="mt-14 sm:mt-20 pt-6 border-t border-white/15 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-[#FAF9F6]/75">
-          <span>Waterkloof · Lynnwood · Faerie Glen · Silver Lakes · Mooikloof</span>
+          <span>Finchley · Hampstead · Highgate · Muswell Hill · Crouch End · Golders Green · Barnet</span>
           <span aria-hidden="true" className="text-[#C5A059]">
             ·
           </span>
@@ -87,11 +87,11 @@ export function HeroSection({ onCalculateQuote }: HeroSectionProps) {
           <span aria-hidden="true" className="text-[#C5A059]">
             ·
           </span>
-          <span>Free Meet &amp; Greet + Pet Introduction</span>
+          <span>Free Meet &amp; Greet</span>
           <span aria-hidden="true" className="text-[#C5A059]">
             ·
           </span>
-          <span>December Festive Availability</span>
+          <span>Extended radius available by review</span>
         </div>
       </div>
     </section>

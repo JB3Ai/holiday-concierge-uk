@@ -1,4 +1,5 @@
 import { WHATSAPP_BASE_URL } from '../data/services';
+import { APP_CURRENCY, APP_LOCALE } from '../data/config';
 import {
   ClientContactDetails,
   QuoteInput,
@@ -14,16 +15,13 @@ import { calculateQuoteBreakdown } from './quoteCalculator';
 export { calculateQuoteBreakdown, isPeakFestiveNight } from './quoteCalculator';
 import { getClientPortalSession } from './portalApi';
 
-export function formatZar(amount: number): string {
-  return new Intl.NumberFormat('en-ZA', {
+export function formatGbp(amount: number): string {
+  return new Intl.NumberFormat(APP_LOCALE, {
     style: 'currency',
-    currency: 'ZAR',
+    currency: APP_CURRENCY,
     minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
-  })
-    .format(amount)
-    .replace('ZAR', 'R')
-    .replace(/\s+/g, '');
+  }).format(amount);
 }
 
 export function buildWhatsAppUrl(message?: string): string {

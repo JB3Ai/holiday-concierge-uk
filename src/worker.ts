@@ -1,4 +1,5 @@
 import { calculateQuoteBreakdown } from './services/quoteCalculator';
+import { APP_CURRENCY, APP_LOCALE, APP_TIME_ZONE } from './data/config';
 import type {
   ClientContactDetails,
   EmergencyContactPerson,
@@ -62,8 +63,9 @@ interface StayRow {
   client_id: string;
   start_date: string;
   end_date: string;
-  total_zar: number;
-  deposit_zar: number;
+  total_gbp: number;
+  deposit_gbp: number;
+  custom_notes?: string | null;
   status: string;
   portal_token_hash: string;
   created_at: string;
@@ -83,7 +85,7 @@ interface PaymentRow {
   id: string;
   stay_id: string;
   payment_type: 'deposit_50' | 'final_settlement';
-  amount_zar: number;
+  amount_gbp: number;
   status: 'pending' | 'paid' | 'failed';
 }
 
@@ -99,7 +101,7 @@ class ApiError extends Error {
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
-const QUOTE_REF_PATTERN = /^PE-\d{4}-\d{4}$/;
+const QUOTE_REF_PATTERN = /^(?:HCL|PE)-\d{4}-\d{4}$/;
 
 function json(data: unknown, status = 200, headers?: HeadersInit): Response {
   const responseHeaders = new Headers(headers);
@@ -302,7 +304,7 @@ async function authorizeStayId(
   stayId: string
 ): Promise<StayRow> {
   const stay = await env.manor_guardians_db.prepare(
-    `SELECT id, quote_ref, client_id, start_date, end_date, total_zar, deposit_zar,
+    `SELECT id, quote_ref, client_id, start_date, end_date, total_gbp, deposit_gbp,
             status, portal_token_hash, created_at
      FROM stays WHERE id = ?`
   )
@@ -346,6 +348,13 @@ function validateQuoteInput(value: unknown): QuoteInput {
     return fail(400, 'Choose a valid stay context.');
   }
   if (
+    value.serviceAreaTier !== undefined &&
+    value.serviceAreaTier !== 'core' &&
+    value.serviceAreaTier !== 'extended-radius'
+  ) {
+    return fail(400, 'Choose a valid service area tier.');
+  }
+  if (
     value.consultationPreference !== 'in-home-meet-greet' &&
     value.consultationPreference !== 'online-video'
   ) {
@@ -371,6 +380,7 @@ function validateQuoteInput(value: unknown): QuoteInput {
   }
   return {
     stayContext: value.stayContext,
+    serviceAreaTier: value.serviceAreaTier === 'extended-radius' ? 'extended-radius' : 'core',
     baseTier: value.baseTier,
     checkInDate,
     checkOutDate,
@@ -380,7 +390,7 @@ function validateQuoteInput(value: unknown): QuoteInput {
     includeWelcomeReset: value.includeWelcomeReset,
     includePreArrivalMaintenance: value.includePreArrivalMaintenance,
     errandHours: boundedNumber(value.errandHours, 'Errand hours', 0, 500),
-    errandKilometers: boundedNumber(value.errandKilometers, 'Errand kilometers', 0, 10_000),
+    errandMiles: boundedNumber(value.errandMiles, 'Errand miles', 0, 10_000),
     selectedDayTrips: value.selectedDayTrips.map((trip) => requiredString(trip, 'Day trip', 120)),
     requestedSpecialistServices: value.requestedSpecialistServices.map((service) =>
       requiredString(service, 'Specialist service', 180)
@@ -395,8 +405,8 @@ function validateContact(value: unknown): ClientContactDetails {
   const email = requiredString(value.email, 'Email', 254).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(400, 'Enter a valid email address.');
   let whatsappPhone = requiredString(value.whatsappPhone, 'WhatsApp number', 40).replace(/\D/g, '');
-  if (whatsappPhone.startsWith('0') && whatsappPhone.length === 10) {
-    whatsappPhone = `27${whatsappPhone.slice(1)}`;
+  if (whatsappPhone.startsWith('0') && whatsappPhone.length === 11) {
+    whatsappPhone = `44${whatsappPhone.slice(1)}`;
   }
   if (whatsappPhone.length < 9 || whatsappPhone.length > 15) {
     return fail(400, 'Enter a valid WhatsApp number including its country code.');
@@ -517,10 +527,11 @@ async function createConsultation(request: Request, env: Env): Promise<Response>
   const tokenHash = toHex(await sha256(portalToken));
   const notes = JSON.stringify({
     stayContext: quoteInput.stayContext,
+    serviceAreaTier: quoteInput.serviceAreaTier,
     petCount: quoteInput.petCount,
     petSpeciesSummary: quoteInput.petSpeciesSummary,
     errandHours: quoteInput.errandHours,
-    errandKilometers: quoteInput.errandKilometers,
+    errandMiles: quoteInput.errandMiles,
     selectedDayTrips: quoteInput.selectedDayTrips,
     requestedSpecialistServices: quoteInput.requestedSpecialistServices,
     maintenanceNotes: quoteInput.maintenanceNotes,
@@ -529,13 +540,17 @@ async function createConsultation(request: Request, env: Env): Promise<Response>
 
   let stay: Pick<StayRow, 'id' | 'quote_ref' | 'status' | 'created_at'> | null = null;
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    const quoteRef = `PE-${new Date().getFullYear()}-${1000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 9000)}`;
+    const londonYear = new Intl.DateTimeFormat(APP_LOCALE, {
+      timeZone: APP_TIME_ZONE,
+      year: 'numeric',
+    }).format(new Date());
+    const quoteRef = `HCL-${londonYear}-${1000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 9000)}`;
     const stayId = crypto.randomUUID();
     const result = await env.manor_guardians_db.prepare(
       `INSERT INTO stays (
          id, quote_ref, client_id, service_tier, start_date, end_date, airport_trips,
-         day_trips, welcome_refresh, custom_notes, consult_format, subtotal_zar,
-         festive_surcharge_zar, total_zar, deposit_zar, status, portal_token_hash
+         day_trips, welcome_refresh, custom_notes, consult_format, subtotal_gbp,
+         festive_surcharge_gbp, total_gbp, deposit_gbp, status, portal_token_hash
        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'vetting_requested', ?)
        ON CONFLICT(quote_ref) DO NOTHING
        RETURNING id, quote_ref, status, created_at`
@@ -605,14 +620,29 @@ function mapEmergency(value: unknown): EmergencyProtocolDetails {
 function mapDossier(row: Record<string, unknown> | null, fallback: string): ResidenceOnboardingDossier {
   let pets: unknown = [];
   let emergency: unknown = {};
+  let preferences: unknown = {};
   try {
     if (typeof row?.pet_profiles === 'string') pets = JSON.parse(row.pet_profiles);
     if (typeof row?.emergency_protocol === 'string') emergency = JSON.parse(row.emergency_protocol);
+    if (typeof row?.uk_lon_preferences === 'string') preferences = JSON.parse(row.uk_lon_preferences);
   } catch {
     return fail(500, 'The residence onboarding record contains invalid stored data.');
   }
   const rawPets = Array.isArray(pets) ? pets : [];
+  const prefs = isRecord(preferences) ? preferences : {};
   return {
+    branchId: 'UK-LON',
+    regionZone: prefs.regionZone === 'extended-radius' ? 'extended-radius' : 'core',
+    referralSource: typeof prefs.referralSource === 'string'
+      ? prefs.referralSource as ResidenceOnboardingDossier['referralSource']
+      : 'direct',
+    partnerReferral: prefs.partnerReferral === true,
+    remoteUpdateRecipients: optionalString(prefs.remoteUpdateRecipients, 500),
+    primaryAudienceTags: Array.isArray(prefs.primaryAudienceTags)
+      ? prefs.primaryAudienceTags.filter((tag): tag is string => typeof tag === 'string')
+      : [],
+    scopeAcknowledged: prefs.scopeAcknowledged === true,
+    gdprConsent: prefs.gdprConsent === true,
     residenceNameAndAddress: optionalString(row?.residence_name_and_address) || fallback,
     gateAccessProcedure: optionalString(row?.gate_access_procedure),
     armedResponseCompanyAndPassword: optionalString(row?.armed_response_company_and_password),
@@ -652,35 +682,47 @@ function mapStatuses(value: unknown): StayStatusChecks {
 }
 
 function formatDate(value: string): string {
-  return new Date(`${value}T00:00:00Z`).toLocaleDateString('en-ZA', {
+  return new Date(`${value}T00:00:00Z`).toLocaleDateString(APP_LOCALE, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
-    timeZone: 'Africa/Johannesburg',
+    timeZone: APP_TIME_ZONE,
   });
 }
 
-function formatUpdateTime(value: string): { dateLabel: string; timestampSast: string } {
+function formatUpdateTime(value: string): { dateLabel: string; timestampLocal: string } {
   const date = new Date(value.endsWith('Z') ? value : `${value}Z`);
   return {
-    dateLabel: date.toLocaleDateString('en-ZA', {
+    dateLabel: date.toLocaleDateString(APP_LOCALE, {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
-      timeZone: 'Africa/Johannesburg',
+      timeZone: APP_TIME_ZONE,
     }),
-    timestampSast: `${date.toLocaleTimeString('en-ZA', {
+    timestampLocal: date.toLocaleTimeString(APP_LOCALE, {
       hour: '2-digit',
       minute: '2-digit',
-      timeZone: 'Africa/Johannesburg',
-    })} SAST`,
+      timeZone: APP_TIME_ZONE,
+      timeZoneName: 'short',
+    }),
   };
+}
+
+function hasExtendedRadiusService(customNotes: string | null | undefined): boolean {
+  if (!customNotes) return false;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(customNotes);
+  } catch {
+    return fail(500, 'The saved service-area details could not be read.');
+  }
+  return isRecord(parsed) && parsed.serviceAreaTier === 'extended-radius';
 }
 
 async function getPortal(request: Request, env: Env, quoteRef: string): Promise<Response> {
   const stay = await env.manor_guardians_db.prepare(
-    `SELECT id, quote_ref, client_id, start_date, end_date, total_zar, deposit_zar,
-            status, portal_token_hash, created_at
+    `SELECT id, quote_ref, client_id, start_date, end_date, total_gbp, deposit_gbp,
+            status, portal_token_hash, created_at, custom_notes
      FROM stays WHERE quote_ref = ?`
   )
     .bind(quoteRef)
@@ -703,15 +745,15 @@ async function getPortal(request: Request, env: Env, quoteRef: string): Promise<
     env.manor_guardians_db.prepare('SELECT * FROM incidentals WHERE stay_id = ? ORDER BY created_at DESC')
       .bind(stay.id)
       .all<Record<string, unknown>>(),
-    env.manor_guardians_db.prepare('SELECT amount_zar, payment_type, status FROM payment_events WHERE stay_id = ?')
+    env.manor_guardians_db.prepare('SELECT amount_gbp, payment_type, status FROM payment_events WHERE stay_id = ?')
       .bind(stay.id)
-      .all<{ amount_zar: number; payment_type: string; status: string }>(),
+      .all<{ amount_gbp: number; payment_type: string; status: string }>(),
     env.manor_guardians_db.prepare(
-      `SELECT stays.id, quote_ref, start_date, end_date, total_zar
+      `SELECT stays.id, quote_ref, start_date, end_date, total_gbp
          FROM booking_stays JOIN stays ON stays.id = booking_stays.stay_id
         WHERE booking_id = ? AND client_id = ?
         ORDER BY start_date, quote_ref`
-    ).bind(bookingId, stay.client_id).all<Pick<StayRow, 'id' | 'quote_ref' | 'start_date' | 'end_date' | 'total_zar'>>(),
+    ).bind(bookingId, stay.client_id).all<Pick<StayRow, 'id' | 'quote_ref' | 'start_date' | 'end_date' | 'total_gbp'>>(),
   ]);
   if (!client) return fail(404, 'The residence file does not have a client record.');
 
@@ -740,7 +782,7 @@ async function getPortal(request: Request, env: Env, quoteRef: string): Promise<
       dateLabel: formatUpdateTime(String(row.created_at)).dateLabel,
       description: optionalString(row.description),
       loggedBy: optionalString(row.logged_by, 160),
-      amountZar: Number(row.amount_zar),
+      amountGbp: Number(row.amount_gbp),
       receiptUrl: receiptKey
         ? `/api/media/${receiptKey.split('/').map(encodeURIComponent).join('/')}`
         : undefined,
@@ -749,15 +791,15 @@ async function getPortal(request: Request, env: Env, quoteRef: string): Promise<
   const paid = paymentsResult.results.filter((payment) => payment.status === 'paid');
   const paidDeposit = paid
     .filter((payment) => payment.payment_type === 'deposit_50')
-    .reduce((sum, payment) => sum + Number(payment.amount_zar), 0);
+    .reduce((sum, payment) => sum + Number(payment.amount_gbp), 0);
   const paidFinal = paid
     .filter((payment) => payment.payment_type === 'final_settlement')
-    .reduce((sum, payment) => sum + Number(payment.amount_zar), 0);
+    .reduce((sum, payment) => sum + Number(payment.amount_gbp), 0);
   const billing = {
     referenceCode: stay.quote_ref,
-    totalBookingQuotedZar: Number(stay.total_zar),
-    initialDepositPaidZar: paidDeposit,
-    remainingStayBalanceZar: Math.max(0, Number(stay.total_zar) - paidDeposit - paidFinal),
+    totalBookingQuotedGbp: Number(stay.total_gbp),
+    initialDepositPaidGbp: paidDeposit,
+    remainingStayBalanceGbp: Math.max(0, Number(stay.total_gbp) - paidDeposit - paidFinal),
     incidentals,
   };
   const petsSummary = dossier.pets
@@ -770,7 +812,8 @@ async function getPortal(request: Request, env: Env, quoteRef: string): Promise<
       referenceCode: stay.quote_ref,
       datesLabel: `${formatDate(stay.start_date)} to ${formatDate(stay.end_date)}`,
       status: stay.status,
-      leadGuardian: 'Pretoria East Family Team Lead',
+      requiresManualTravelReview: hasExtendedRadiusService(stay.custom_notes),
+      leadGuardian: 'Samantha Blackburn',
       teamMembers: [],
       petsSummary: petsSummary || 'Registered Household Pets',
       nextUpdateTime: 'Daily updates are posted by the care team.',
@@ -784,7 +827,7 @@ async function getPortal(request: Request, env: Env, quoteRef: string): Promise<
   if (anchor && bookingStays.length > 1) {
     data.booking = {
       referenceCode: anchor.quote_ref,
-      totalZar: bookingStays.reduce((total, item) => total + Number(item.total_zar), 0),
+      totalGbp: bookingStays.reduce((total, item) => total + Number(item.total_gbp), 0),
       stays: bookingStays.map((item) => ({
         referenceCode: item.quote_ref,
         datesLabel: `${formatDate(item.start_date)} to ${formatDate(item.end_date)}`,
@@ -829,8 +872,8 @@ async function saveOnboarding(
        id, stay_id, residence_name_and_address, gate_access_procedure,
        armed_response_company_and_password, water_and_db_locations, house_quirks,
        welcome_groceries_and_flowers, laundry_instructions, pet_profiles,
-       expected_return_datetime, emergency_protocol, updated_at
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       expected_return_datetime, emergency_protocol, uk_lon_preferences, updated_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(stay_id) DO UPDATE SET
        residence_name_and_address = excluded.residence_name_and_address,
        gate_access_procedure = excluded.gate_access_procedure,
@@ -842,6 +885,7 @@ async function saveOnboarding(
        pet_profiles = excluded.pet_profiles,
        expected_return_datetime = excluded.expected_return_datetime,
        emergency_protocol = excluded.emergency_protocol,
+       uk_lon_preferences = excluded.uk_lon_preferences,
        updated_at = excluded.updated_at`
   )
     .bind(
@@ -849,7 +893,7 @@ async function saveOnboarding(
       bookingId,
       requiredString(input.residenceNameAndAddress, 'Residence name and address', 300),
       requiredString(input.gateAccessProcedure, 'Gate access procedure'),
-      requiredString(input.armedResponseCompanyAndPassword, 'Armed response company and password'),
+      requiredString(input.armedResponseCompanyAndPassword, 'Alarm provider or security access details'),
       optionalString(input.waterShutoffAndDbLocations),
       optionalString(input.houseQuirks),
       optionalString(input.fridgeGroceryList),
@@ -857,6 +901,15 @@ async function saveOnboarding(
       JSON.stringify(pets),
       requiredString(input.expectedReturnDateTime, 'Expected return date', 100),
       JSON.stringify(mapEmergency(input.emergencyProtocol)),
+      JSON.stringify({
+        regionZone: input.regionZone,
+        referralSource: input.referralSource,
+        partnerReferral: input.partnerReferral,
+        remoteUpdateRecipients: input.remoteUpdateRecipients,
+        primaryAudienceTags: input.primaryAudienceTags,
+        scopeAcknowledged: input.scopeAcknowledged,
+        gdprConsent: input.gdprConsent,
+      }),
       now
     )
     .run();
@@ -1084,11 +1137,14 @@ async function createInvoice(request: Request, env: Env): Promise<Response> {
     return fail(400, 'Choose a valid invoice type.');
   }
   const stay = await env.manor_guardians_db.prepare(
-    'SELECT id, client_id, status, total_zar, deposit_zar FROM stays WHERE quote_ref = ?'
+    'SELECT id, client_id, status, total_gbp, deposit_gbp, custom_notes FROM stays WHERE quote_ref = ?'
   )
     .bind(quoteRef)
-    .first<Pick<StayRow, 'id' | 'client_id' | 'status' | 'total_zar' | 'deposit_zar'>>();
+    .first<Pick<StayRow, 'id' | 'client_id' | 'status' | 'total_gbp' | 'deposit_gbp' | 'custom_notes'>>();
   if (!stay) return fail(404, 'No residence file was found for that booking reference.');
+  if (hasExtendedRadiusService(stay.custom_notes)) {
+    return fail(409, 'Extended-radius stays require a manual travel-surcharge review before invoicing.');
+  }
   const client = await env.manor_guardians_db.prepare(
     `SELECT id, full_name, email, whatsapp_number, paystack_customer_code
      FROM clients WHERE id = ?`
@@ -1097,12 +1153,12 @@ async function createInvoice(request: Request, env: Env): Promise<Response> {
     .first<ClientRow>();
   if (!client) return fail(404, 'The client record could not be loaded.');
   const paymentResult = await env.manor_guardians_db.prepare(
-    'SELECT id, stay_id, payment_type, amount_zar, status FROM payment_events WHERE stay_id = ?'
+    'SELECT id, stay_id, payment_type, amount_gbp, status FROM payment_events WHERE stay_id = ?'
   )
     .bind(stay.id)
     .all<PaymentRow>();
   const events = paymentResult.results;
-  let amountZar: number;
+  let amountGbp: number;
   let description: string;
   let lineItems: Array<{ name: string; amount: number; quantity: number }>;
   if (paymentType === 'deposit_50') {
@@ -1112,28 +1168,28 @@ async function createInvoice(request: Request, env: Env): Promise<Response> {
     if (events.some((item) => item.payment_type === 'deposit_50' && item.status === 'paid')) {
       return fail(409, 'The deposit has already been paid.');
     }
-    amountZar = Number(stay.deposit_zar);
+    amountGbp = Number(stay.deposit_gbp);
     description = `50% booking deposit for ${quoteRef}`;
-    lineItems = [{ name: `50% booking deposit: ${quoteRef}`, amount: Math.round(amountZar * 100), quantity: 1 }];
+    lineItems = [{ name: `50% booking deposit: ${quoteRef}`, amount: Math.round(amountGbp * 100), quantity: 1 }];
   } else {
     if (stay.status !== 'confirmed' && stay.status !== 'active') {
       return fail(409, 'Final settlement is available only for a confirmed or active stay.');
     }
     const paidDeposit = events
       .filter((item) => item.payment_type === 'deposit_50' && item.status === 'paid')
-      .reduce((sum, item) => sum + Number(item.amount_zar), 0);
+      .reduce((sum, item) => sum + Number(item.amount_gbp), 0);
     const paidFinal = events
       .filter((item) => item.payment_type === 'final_settlement' && item.status === 'paid')
-      .reduce((sum, item) => sum + Number(item.amount_zar), 0);
+      .reduce((sum, item) => sum + Number(item.amount_gbp), 0);
     const incidentals = await env.manor_guardians_db.prepare(
-      'SELECT COALESCE(SUM(amount_zar), 0) AS total FROM incidentals WHERE stay_id = ?'
+      'SELECT COALESCE(SUM(amount_gbp), 0) AS total FROM incidentals WHERE stay_id = ?'
     )
       .bind(stay.id)
       .first<{ total: number }>();
-    const balance = Math.max(0, Number(stay.total_zar) - paidDeposit - paidFinal);
+    const balance = Math.max(0, Number(stay.total_gbp) - paidDeposit - paidFinal);
     const incidentalTotal = Number(incidentals?.total || 0);
-    amountZar = balance + incidentalTotal;
-    if (amountZar <= 0) return fail(409, 'There is no outstanding final balance.');
+    amountGbp = balance + incidentalTotal;
+    if (amountGbp <= 0) return fail(409, 'There is no outstanding final balance.');
     description = `Final stay settlement and incidentals for ${quoteRef}`;
     lineItems = [
       ...(balance > 0
@@ -1150,21 +1206,21 @@ async function createInvoice(request: Request, env: Env): Promise<Response> {
   const placeholderReference = `pending-${paymentId}`;
   try {
     await env.manor_guardians_db.prepare(
-      `INSERT INTO payment_events (id, stay_id, paystack_reference, payment_type, amount_zar)
+      `INSERT INTO payment_events (id, stay_id, paystack_reference, payment_type, amount_gbp)
        VALUES (?, ?, ?, ?, ?)`
     )
-      .bind(paymentId, stay.id, placeholderReference, paymentType, amountZar)
+      .bind(paymentId, stay.id, placeholderReference, paymentType, amountGbp)
       .run();
   } catch {
     return fail(409, 'A payment request is already pending for this stay.');
   }
 
   let requestCode = '';
-  const minorAmount = Math.round(amountZar * 100);
+  const minorAmount = Math.round(amountGbp * 100);
   try {
     const response = await callPaystack(env.PAYSTACK_SECRET_KEY, '/paymentrequest', {
       customer,
-      currency: 'ZAR',
+      currency: APP_CURRENCY,
       description,
       due_date: dueDate.toISOString(),
       line_items: lineItems,
@@ -1172,7 +1228,7 @@ async function createInvoice(request: Request, env: Env): Promise<Response> {
     });
     const data = paystackData(response, 'create the payment request');
     requestCode = typeof data.request_code === 'string' ? data.request_code : '';
-    if (!requestCode || data.currency !== 'ZAR' || data.amount !== minorAmount) {
+    if (!requestCode || data.currency !== APP_CURRENCY || data.amount !== minorAmount) {
       return fail(502, 'Paystack returned an invalid payment request.');
     }
     await env.manor_guardians_db.prepare(
@@ -1209,9 +1265,9 @@ async function createInvoice(request: Request, env: Env): Promise<Response> {
     {
       provider: 'paystack',
       requestCode,
-      amountZar,
+      amountGbp,
       amountKoboOrCents: minorAmount,
-      currency: 'ZAR',
+      currency: APP_CURRENCY,
       expiresAtIso: dueDate.toISOString(),
       emailSent,
     },
@@ -1256,11 +1312,11 @@ async function paystackWebhook(request: Request, env: Env): Promise<Response> {
   if (!isRecord(payload) || !isRecord(payload.data)) return fail(400, 'The Paystack webhook payload is incomplete.');
   if (payload.event !== 'paymentrequest.success') return json({ received: true });
   const data = payload.data;
-  if (typeof data.request_code !== 'string' || typeof data.amount !== 'number' || data.currency !== 'ZAR') {
+  if (typeof data.request_code !== 'string' || typeof data.amount !== 'number' || data.currency !== APP_CURRENCY) {
     return fail(400, 'The Paystack payment event is missing its invoice details.');
   }
   const payment = await env.manor_guardians_db.prepare(
-    'SELECT id, stay_id, payment_type, amount_zar, status FROM payment_events WHERE paystack_reference = ?'
+    'SELECT id, stay_id, payment_type, amount_gbp, status FROM payment_events WHERE paystack_reference = ?'
   )
     .bind(data.request_code)
     .first<PaymentRow>();
@@ -1268,7 +1324,7 @@ async function paystackWebhook(request: Request, env: Env): Promise<Response> {
     console.error('Paystack event has an unknown request code:', data.request_code);
     return json({ received: true });
   }
-  if (!Number.isSafeInteger(data.amount) || data.amount !== Math.round(Number(payment.amount_zar) * 100)) {
+  if (!Number.isSafeInteger(data.amount) || data.amount !== Math.round(Number(payment.amount_gbp) * 100)) {
     return fail(400, 'The Paystack payment amount does not match the invoice.');
   }
   const nextStatus = payment.payment_type === 'deposit_50' ? 'confirmed' : 'completed';
@@ -1362,14 +1418,14 @@ async function createIncidental(request: Request, env: Env, quoteRef: string): P
   if (contentType.includes('multipart/form-data')) {
     const form = await request.formData();
     descriptionValue = form.get('description');
-    amountValue = form.get('amountZar');
+    amountValue = form.get('amountGbp');
     loggedByValue = form.get('loggedBy');
     const file = form.get('receipt');
     if (file instanceof File && file.size > 0) receipt = file;
   } else {
     const body = await readJson(request);
     descriptionValue = body.description;
-    amountValue = body.amountZar;
+    amountValue = body.amountGbp;
     loggedByValue = body.loggedBy;
   }
   const description = requiredString(descriptionValue, 'Expense description', 500);
@@ -1406,7 +1462,7 @@ async function createIncidental(request: Request, env: Env, quoteRef: string): P
   try {
     await env.manor_guardians_db.prepare(
       `INSERT INTO incidentals (
-         id, stay_id, description, amount_zar, logged_by, receipt_key, created_at
+         id, stay_id, description, amount_gbp, logged_by, receipt_key, created_at
        ) VALUES (?, ?, ?, ?, ?, ?, ?)`
     )
       .bind(id, stay.id, description, amount, loggedBy, receiptKey, createdAt)
@@ -1423,7 +1479,7 @@ async function createIncidental(request: Request, env: Env, quoteRef: string): P
         dateLabel: formatUpdateTime(createdAt).dateLabel,
         description,
         loggedBy,
-        amountZar: amount,
+        amountGbp: amount,
         receiptUrl: receiptKey
           ? `/api/media/${receiptKey.split('/').map(encodeURIComponent).join('/')}`
           : undefined,

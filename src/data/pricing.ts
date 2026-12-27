@@ -1,20 +1,21 @@
 export const PRICING_RATES = {
-  vipDailyRateZar: 945,
-  dailyDropInRateZar: 455,
+  vipDailyRateGbp: 41.58,
+  dailyDropInRateGbp: 20.02,
   peakFestiveSurchargeRate: 0.25,
-  airportTransferTripZar: 450,
-  dayTripPerTrip: 840,
-  conciergeDrivingHourlyZar: 175,
-  conciergeDrivingPerKmZar: 5.60,
-  welcomeHomeResetFlatZar: 420,
-  preArrivalMaintenanceFlatZar: 595,
+  airportTransferTripGbp: 19.8,
+  dayTripPerTripGbp: 36.96,
+  conciergeDrivingHourlyGbp: 7.7,
+  conciergeDrivingPerMileGbp: 0.25,
+  welcomeHomeResetFlatGbp: 18.48,
+  preArrivalMaintenanceFlatGbp: 26.18,
   depositPercentage: 0.5,
 } as const;
 
-export function formatZarRate(amount: number): string {
-  return `R${new Intl.NumberFormat('en-ZA', {
-    useGrouping: false,
+export function formatGbpRate(amount: number): string {
+  return new Intl.NumberFormat('en-GB', {
+    style: 'currency',
+    currency: 'GBP',
     minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
     maximumFractionDigits: 2,
-  }).format(amount)}`;
+  }).format(amount);
 }

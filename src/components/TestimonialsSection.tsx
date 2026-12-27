@@ -13,66 +13,46 @@ interface ClientTestimonial {
   outcomeMetric: string;
 }
 
-const PRETORIA_EAST_TESTIMONIALS: ClientTestimonial[] = [
+const SERVICE_SCENARIOS: ClientTestimonial[] = [
   {
-    id: 'test-waterkloof',
+    id: 'scenario-finchley',
     category: 'Travel & Live-In Care',
     quote:
-      'The free in-home meet-and-greet put us at ease immediately, watching the girls gently introduce themselves to both our Ridgebacks meant we actually switched off in Cape Town. Coming home to fresh proteas, crisp linens, and milk and sourdough in the fridge was effortless.',
-    author: 'Dr. Pieter & Nadia Cronjé',
-    suburb: 'Waterkloof',
-    engagementSummary: '14-Day December Care · 2 Rhodesian Ridgebacks',
-    outcomeMetric: '28 timed photo updates delivered on schedule',
+      'A household travelling away can arrange live-in home and pet care, regular photo updates and a welcome-home refresh tailored to its routines.',
+    author: 'Example service plan',
+    suburb: 'Finchley',
+    engagementSummary: 'Live-in care · Pet routines · Welcome refresh',
+    outcomeMetric: 'Illustrative scenario, not a client testimonial',
   },
   {
-    id: 'test-silver-lakes',
+    id: 'scenario-muswell-hill',
     category: 'At-Home Support & Day Trips',
     quote:
-      'We weren’t even traveling over Christmas. We stayed home hosting overseas family and used the concierge for OR Tambo transfers, an Irene Dairy Farm & Acrobranch kids’ outing, extra supervised helpers, and bin/pool upkeep. Worth every Rand.',
-    author: 'Claire & Stefan van Rooyen',
-    suburb: 'Silver Lakes',
-    engagementSummary: 'At-Home December Support · Family Outings & Chauffeur',
-    outcomeMetric: '6 airport & family trips completed with zero delays',
+      'A family staying at home can arrange help with errands, airport transfers, guest preparation and local outings.',
+    author: 'Example service plan',
+    suburb: 'Muswell Hill',
+    engagementSummary: 'At-home support · Errands · Local outings',
+    outcomeMetric: 'Illustrative scenario, not a client testimonial',
   },
   {
-    id: 'test-faerie-glen',
+    id: 'scenario-golders-green',
     category: 'Pet & Home Oversight',
     quote:
-      'Our senior Labrador takes twice-daily joint medication and panics during Highveld thunder. Having a dad-and-daughters team stay in our home meant Dad handled the tripped inverter breaker after a storm while the girls kept our boy calm inside.',
-    author: 'Marelize Du Plessis',
-    suburb: 'Faerie Glen',
-    engagementSummary: '9-Day Residence Care · Senior Labrador & Koi Pond',
-    outcomeMetric: '100% medication & storm-check compliance',
+      'A pet with medication or mobility needs can have its routine recorded in advance, with home visits arranged around the household’s instructions.',
+    author: 'Example service plan',
+    suburb: 'Golders Green',
+    engagementSummary: 'Pet care · Medication routine · Home checks',
+    outcomeMetric: 'Illustrative scenario, not a client testimonial',
   },
   {
-    id: 'test-lynnwood',
+    id: 'scenario-hampstead',
     category: 'Travel & Live-In Care',
     quote:
-      'We used to dread returning from Europe to green pools, wilted patio herbs, and frantic vet drop-offs. Now we get morning and evening WhatsApp photos, our windows and paving are spotless, and our cats barely notice we left.',
-    author: 'Henk & Marike Vermaak',
-    suburb: 'Lynnwood',
-    engagementSummary: '11-Day International Travel · 2 Burmese Cats + Power Wash',
-    outcomeMetric: 'Full Welcome Home Refresh completed 3h pre-landing',
-  },
-  {
-    id: 'test-moreleta',
-    category: 'At-Home Support & Day Trips',
-    quote:
-      'Having someone we personally vetted and trust to handle school-holiday activity runs, pick-up laundry, and a supervised Cullinan Diamond Mine day trip for our visiting nieces took all the pressure off our work-from-home week.',
-    author: 'Thandi & Kabelo Ndlovu',
-    suburb: 'Moreleta Park',
-    engagementSummary: '5-Day Family Support · Day Trips & Laundry Concierge',
-    outcomeMetric: '12+ hours of errands & driving offloaded',
-  },
-  {
-    id: 'test-mooikloof',
-    category: 'Pet & Home Oversight',
-    quote:
-      'After an unsettling experience with a commercial pet-sitting agency, meeting this local Pretoria East family in our garden before committing changed everything. Every gate check, pool backwash, and Woolworths top-up receipt was transparent.',
-    author: 'Grant & Belinda Meyer',
-    suburb: 'Mooikloof',
-    engagementSummary: '10-Day Festive Stay · 3 Dogs & Security Oversight',
-    outcomeMetric: 'Itemized ZAR ledger reconciled same day on return',
+      'A client preparing for a trip can plan key handover, home checks, pet updates and a stocked fridge before travelling.',
+    author: 'Example service plan',
+    suburb: 'Hampstead',
+    engagementSummary: 'Travel support · Home checks · Grocery arrangement',
+    outcomeMetric: 'Illustrative scenario, not a client testimonial',
   },
 ];
 
@@ -92,8 +72,8 @@ export function TestimonialsSection({ onRequestConsultation }: TestimonialsSecti
 
   const visibleTestimonials =
     activeCategory === 'All'
-      ? PRETORIA_EAST_TESTIMONIALS
-      : PRETORIA_EAST_TESTIMONIALS.filter((t) => t.category === activeCategory);
+      ? SERVICE_SCENARIOS
+      : SERVICE_SCENARIOS.filter((t) => t.category === activeCategory);
 
   return (
     <section
@@ -105,7 +85,7 @@ export function TestimonialsSection({ onRequestConsultation }: TestimonialsSecti
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-white/10">
           <div className="max-w-2xl">
             <p className="text-xs sm:text-sm font-medium tracking-[0.14em] uppercase text-[#C5A059] mb-3">
-              Client Testimonials
+              Service Scenarios
             </p>
             <h2
               className="font-display font-medium text-[#FAF9F6] leading-[1.12] tracking-tight"
@@ -114,7 +94,7 @@ export function TestimonialsSection({ onRequestConsultation }: TestimonialsSecti
                 textWrap: 'balance',
               }}
             >
-              Trusted by Pretoria East Families Across Every Season
+              Thoughtful support for North London households
             </h2>
           </div>
 
@@ -163,9 +143,9 @@ export function TestimonialsSection({ onRequestConsultation }: TestimonialsSecti
                   />
                 </div>
 
-                <blockquote className="font-display text-xl sm:text-[22px] italic text-[#FAF9F6]/95 leading-snug">
-                  “{item.quote}”
-                </blockquote>
+                <p className="font-display text-xl sm:text-[22px] text-[#FAF9F6]/95 leading-snug">
+                  {item.quote}
+                </p>
               </div>
 
               <footer className="pt-5 border-t border-white/10 space-y-1.5">
@@ -182,8 +162,8 @@ export function TestimonialsSection({ onRequestConsultation }: TestimonialsSecti
         {/* Bottom CTA Strip */}
         <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-sm text-[#FAF9F6]/75">
-            Direct Pretoria East homeowner references are gladly shared during your free
-            meet-and-greet consultation.
+            These are illustrative service scenarios. Your plan and final quote are tailored during
+            a free consultation.
           </p>
           <button
             type="button"

@@ -7,7 +7,7 @@ import {
   X,
 } from 'lucide-react';
 import { ConsultationRequestResult } from '../services/apiPlaceholders';
-import { formatZar } from '../services/conciergeApi';
+import { formatGbp } from '../services/conciergeApi';
 
 interface BookingConfirmationModalProps {
   result: ConsultationRequestResult | null;
@@ -75,11 +75,13 @@ export function BookingConfirmationModal({
         <div className="p-6 space-y-5">
           <p className="text-sm text-[#FAF9F6]/80 leading-relaxed">
             Thank you, <span className="font-semibold text-[#FAF9F6]">{result.contact.fullName}</span>.
-            No payment is required now. We have prepared your estimated quote for{' '}
+            No payment is required now. We have recorded your request for{' '}
             <span className="font-semibold text-[#FAF9F6]">{result.contact.suburbOrResidence}</span>{' '}
             ({result.quoteInput.checkInDate} to {result.quoteInput.checkOutDate}). Tap below to
             send your summary via WhatsApp and confirm your free meet-and-greet and pet
             introduction time.
+            {result.breakdown.requiresManualTravelReview &&
+              ' Your extended-radius travel surcharge and final quote will be confirmed after manual review.'}
           </p>
 
           {/* Financial & Consultation Summary Box */}
@@ -97,10 +99,11 @@ export function BookingConfirmationModal({
               </span>
             </div>
             <div className="flex justify-between gap-3 text-[#FAF9F6]/75 pt-2 border-t border-white/10">
-              <span>Estimated Quote Total</span>
+              <span>{result.breakdown.requiresManualTravelReview ? 'Quote status' : 'Estimated Quote Total'}</span>
               <span className="text-[#FAF9F6] font-semibold">
-                {formatZar(result.breakdown.estimatedTotal)}
-                {result.breakdown.hasCustomQuotedItems ? ' (+ On-Request)' : ''}
+                {result.breakdown.requiresManualTravelReview
+                  ? 'Final quote after travel review'
+                  : `${formatGbp(result.breakdown.estimatedTotal)}${result.breakdown.hasCustomQuotedItems ? ' (+ On-Request)' : ''}`}
               </span>
             </div>
           </div>

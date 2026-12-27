@@ -2,14 +2,14 @@ import { PRICING_RATES } from '../data/pricing';
 import { QuoteBreakdown, QuoteInput } from '../types/concierge';
 
 export function isPeakFestiveNight(date: Date): boolean {
-  const month = date.getMonth();
-  const day = date.getDate();
+  const month = date.getUTCMonth();
+  const day = date.getUTCDate();
   return (month === 11 && day >= 20) || (month === 0 && day <= 2);
 }
 
 export function calculateQuoteBreakdown(input: QuoteInput): QuoteBreakdown {
-  const start = new Date(`${input.checkInDate}T00:00:00`);
-  const end = new Date(`${input.checkOutDate}T00:00:00`);
+  const start = new Date(`${input.checkInDate}T00:00:00Z`);
+  const end = new Date(`${input.checkOutDate}T00:00:00Z`);
 
   let standardDays = 0;
   let peakFestiveDays = 0;
@@ -23,36 +23,36 @@ export function calculateQuoteBreakdown(input: QuoteInput): QuoteBreakdown {
       } else {
         standardDays += 1;
       }
-      cursor.setDate(cursor.getDate() + 1);
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
       safety += 1;
     }
   }
 
   const totalDays = standardDays + peakFestiveDays;
-  const dailyRateZar =
+  const dailyRateGbp =
     input.baseTier === 'vip-24-7'
-      ? PRICING_RATES.vipDailyRateZar
-      : PRICING_RATES.dailyDropInRateZar;
+      ? PRICING_RATES.vipDailyRateGbp
+      : PRICING_RATES.dailyDropInRateGbp;
   const baseTierLabel =
     input.baseTier === 'vip-24-7'
-      ? '24/7 Live-In Residence & Pet Care'
-      : 'Daily Check-In Visits';
+      ? 'Specialist Live-In Residence Care'
+      : 'Specialist Daily Home & Pet Check-In';
 
-  const baseCareSubtotal = totalDays * dailyRateZar;
+  const baseCareSubtotal = totalDays * dailyRateGbp;
   const peakSurchargeSubtotal =
-    peakFestiveDays * dailyRateZar * PRICING_RATES.peakFestiveSurchargeRate;
+    peakFestiveDays * dailyRateGbp * PRICING_RATES.peakFestiveSurchargeRate;
   const airportTransferSubtotal =
-    Math.max(0, input.airportTrips) * PRICING_RATES.airportTransferTripZar;
-  const dayTripSubtotal = input.selectedDayTrips.length * PRICING_RATES.dayTripPerTrip;
+    Math.max(0, input.airportTrips) * PRICING_RATES.airportTransferTripGbp;
+  const dayTripSubtotal = input.selectedDayTrips.length * PRICING_RATES.dayTripPerTripGbp;
   const welcomeResetSubtotal = input.includeWelcomeReset
-    ? PRICING_RATES.welcomeHomeResetFlatZar
+    ? PRICING_RATES.welcomeHomeResetFlatGbp
     : 0;
   const preArrivalMaintenanceSubtotal = input.includePreArrivalMaintenance
-    ? PRICING_RATES.preArrivalMaintenanceFlatZar
+    ? PRICING_RATES.preArrivalMaintenanceFlatGbp
     : 0;
   const conciergeDrivingSubtotal =
-    Math.max(0, input.errandHours) * PRICING_RATES.conciergeDrivingHourlyZar +
-    Math.max(0, input.errandKilometers) * PRICING_RATES.conciergeDrivingPerKmZar;
+    Math.max(0, input.errandHours) * PRICING_RATES.conciergeDrivingHourlyGbp +
+    Math.max(0, input.errandMiles) * PRICING_RATES.conciergeDrivingPerMileGbp;
 
   const subtotalBeforePeak =
     baseCareSubtotal +
@@ -71,7 +71,7 @@ export function calculateQuoteBreakdown(input: QuoteInput): QuoteBreakdown {
   return {
     baseTier: input.baseTier,
     baseTierLabel,
-    dailyRateZar,
+    dailyRateGbp,
     totalDays,
     standardDays,
     peakFestiveDays,
@@ -88,5 +88,6 @@ export function calculateQuoteBreakdown(input: QuoteInput): QuoteBreakdown {
     balanceOnCompletion,
     hasFestiveDates: peakFestiveDays > 0,
     hasCustomQuotedItems: input.requestedSpecialistServices.length > 0,
+    requiresManualTravelReview: input.serviceAreaTier === 'extended-radius',
   };
 }

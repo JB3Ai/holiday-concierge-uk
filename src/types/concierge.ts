@@ -1,4 +1,7 @@
 export type ServiceId =
+  | 'house-manager-lite'
+  | 'land-and-live-pack'
+  | 'companion-care'
   | 'core-residence-pet-care'
   | 'welcome-home-refresh'
   | 'trusted-chauffeur-day-trips'
@@ -9,6 +12,7 @@ export type ServiceId =
 export type BaseCareTier = 'vip-24-7' | 'daily-drop-in';
 export type StayContextMode = 'away-travel' | 'at-home-support';
 export type ConsultationPreference = 'in-home-meet-greet' | 'online-video';
+export type ServiceAreaTier = 'core' | 'extended-radius';
 
 export interface BespokeService {
   id: ServiceId;
@@ -31,16 +35,15 @@ export interface BespokeService {
     | 'maintenance';
 }
 
-export interface PretoriaSuburbCoverage {
+export interface LondonServiceArea {
   name: string;
   responseEta: string;
   highlights: string;
-  mapX: number; // SVG percentage 0-100
-  mapY: number; // SVG percentage 0-100
 }
 
 export interface QuoteInput {
   stayContext: StayContextMode;
+  serviceAreaTier: ServiceAreaTier;
   baseTier: BaseCareTier;
   checkInDate: string;
   checkOutDate: string;
@@ -50,7 +53,7 @@ export interface QuoteInput {
   includeWelcomeReset: boolean;
   includePreArrivalMaintenance: boolean;
   errandHours: number;
-  errandKilometers: number;
+  errandMiles: number;
   selectedDayTrips: string[];
   requestedSpecialistServices: string[];
   consultationPreference: ConsultationPreference;
@@ -60,7 +63,7 @@ export interface QuoteInput {
 export interface QuoteBreakdown {
   baseTier: BaseCareTier;
   baseTierLabel: string;
-  dailyRateZar: number;
+  dailyRateGbp: number;
   totalDays: number;
   standardDays: number;
   peakFestiveDays: number;
@@ -77,6 +80,7 @@ export interface QuoteBreakdown {
   balanceOnCompletion: number;
   hasFestiveDates: boolean;
   hasCustomQuotedItems: boolean;
+  requiresManualTravelReview: boolean;
 }
 
 export interface ClientContactDetails {
@@ -113,6 +117,14 @@ export interface EmergencyProtocolDetails {
 }
 
 export interface ResidenceOnboardingDossier {
+  branchId: 'UK-LON';
+  regionZone: 'core' | 'extended-radius';
+  referralSource: 'buying_agent' | 'solicitor' | 'letting_agent' | 'expat_network' | 'direct' | 'other';
+  partnerReferral: boolean;
+  remoteUpdateRecipients: string;
+  primaryAudienceTags: string[];
+  scopeAcknowledged: boolean;
+  gdprConsent: boolean;
   residenceNameAndAddress: string;
   gateAccessProcedure: string;
   armedResponseCompanyAndPassword: string;
@@ -139,7 +151,7 @@ export interface PortalDailyUpdate {
   id: string;
   slotTitle: string;
   dateLabel: string;
-  timestampSast: string;
+  timestampLocal: string;
   guardianName: string;
   statuses: StayStatusChecks;
   caretakerNotes: string;
@@ -152,15 +164,15 @@ export interface IncidentalExpenseItem {
   dateLabel: string;
   description: string;
   loggedBy: string;
-  amountZar: number;
+  amountGbp: number;
   receiptUrl?: string;
 }
 
 export interface StayBillingLedger {
   referenceCode: string;
-  totalBookingQuotedZar: number;
-  initialDepositPaidZar: number;
-  remainingStayBalanceZar: number;
+  totalBookingQuotedGbp: number;
+  initialDepositPaidGbp: number;
+  remainingStayBalanceGbp: number;
   incidentals: IncidentalExpenseItem[];
 }
 
@@ -169,6 +181,7 @@ export interface ResidencePortalSession {
   referenceCode: string;
   datesLabel: string;
   status?: string;
+  requiresManualTravelReview: boolean;
   leadGuardian: string;
   teamMembers: string[];
   petsSummary: string;
@@ -183,7 +196,7 @@ export interface ResidencePortalData {
   dossier: ResidenceOnboardingDossier;
   booking?: {
     referenceCode: string;
-    totalZar: number;
+    totalGbp: number;
     stays: { referenceCode: string; datesLabel: string }[];
   };
 }

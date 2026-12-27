@@ -1,5 +1,11 @@
 import { MessageCircle } from 'lucide-react';
-import { BRAND_NAME, PRETORIA_SUBURBS, WHATSAPP_BASE_URL } from '../data/services';
+import {
+  BRAND_NAME,
+  BRAND_BYLINE,
+  BUSINESS_CONTACT,
+  LONDON_SUBURBS,
+  WHATSAPP_BASE_URL,
+} from '../data/services';
 
 interface FooterProps {
   onNavigateSection: (sectionId: string) => void;
@@ -13,21 +19,20 @@ export function Footer({ onNavigateSection, onOpenClientPortal }: FooterProps) {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
           <div className="md:col-span-5 space-y-3">
             <span className="font-display text-2xl font-medium text-[#FAF9F6] block">
-              {BRAND_NAME}
+              {BRAND_NAME} <span className="text-base text-[#FAF9F6]/65">{BRAND_BYLINE}</span>
             </span>
             <p className="text-sm text-[#FAF9F6]/65 max-w-sm leading-relaxed">
-              Trusted Pretoria East family offering 24/7 live-in residence care, pet companionship,
-              chauffeur &amp; curated day trips, and Welcome Home refreshes, whether you are away or
-              at home.
+              Trusted home and pet care, concierge support and travel assistance across North and
+              North-West London, whether you are away or at home.
             </p>
           </div>
 
           <div className="md:col-span-4 space-y-2">
             <p className="text-xs font-semibold tracking-wider uppercase text-[#C5A059] mb-3">
-              Pretoria East Suburbs Covered
+              North &amp; North-West London
             </p>
             <p className="text-xs sm:text-sm text-[#FAF9F6]/70 leading-relaxed">
-              {PRETORIA_SUBURBS.join(' · ')}
+              {LONDON_SUBURBS.join(' · ')}
             </p>
           </div>
 
@@ -41,7 +46,7 @@ export function Footer({ onNavigateSection, onOpenClientPortal }: FooterProps) {
                 onClick={() => onNavigateSection('services')}
                 className="text-left text-[#FAF9F6]/75 hover:text-[#C5A059] transition-colors cursor-pointer"
               >
-                Services &amp; ZAR Tariff
+                Services &amp; GBP Tariff
               </button>
               <button
                 type="button"
@@ -87,15 +92,22 @@ export function Footer({ onNavigateSection, onOpenClientPortal }: FooterProps) {
                 <MessageCircle className="w-4 h-4" aria-hidden="true" />
                 <span>WhatsApp Concierge</span>
               </a>
+              <a href={`mailto:${BUSINESS_CONTACT.email}`} className="text-[#FAF9F6]/75 hover:text-[#C5A059]">
+                {BUSINESS_CONTACT.email}
+              </a>
+              <a href={`tel:${BUSINESS_CONTACT.phone.replaceAll(' ', '')}`} className="text-[#FAF9F6]/75 hover:text-[#C5A059]">
+                {BUSINESS_CONTACT.phone}
+              </a>
+              <span className="text-xs text-[#FAF9F6]/55">{BUSINESS_CONTACT.baseAddress}</span>
             </nav>
           </div>
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#FAF9F6]/50">
           <span>
-            © {new Date().getFullYear()} {BRAND_NAME}. Pretoria East, South Africa.
+            © {new Date().getFullYear()} {BRAND_NAME}. North London, UK.
           </span>
-          <span>All tariffs quoted in South African Rand (ZAR).</span>
+          <span>All tariffs quoted in British pounds (GBP).</span>
         </div>
       </div>
     </footer>
